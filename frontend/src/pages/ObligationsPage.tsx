@@ -2,8 +2,8 @@
  * citations. Rows link back to the source document with the exact clause
  * pre-selected (highlighted span in the review viewer).
  *
- * "Convert to task" is present but disabled until Phase 21 ships the task
- * API — showing the affordance now keeps the workflow legible.
+ * "Convert to task" opens the Phase 21 dialog (admins); members see the
+ * action disabled because task creation is admin-only in v1.
  */
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -11,10 +11,12 @@ import { useQuery } from "@tanstack/react-query";
 import { listObligations, type ObligationFilters } from "@/api/obligations";
 import { listDocuments } from "@/api/documents";
 import { errorMessage } from "@/api/client";
-import type { ObligationType } from "@/types/api";
+import type { ObligationResponse, ObligationType } from "@/types/api";
 import { TYPE_LABEL } from "@/lib/clauses";
+import { ConvertToTaskDialog } from "@/components/ConvertToTaskDialog";
 import { EmptyState, ErrorState } from "@/components/ErrorState";
 import { InlineSpinner } from "@/components/FullPageLoader";
+import { useAuth } from "@/hooks/useAuth";
 
 const TYPE_OPTIONS: ObligationType[] = [
   "renewal",
@@ -30,7 +32,10 @@ export function sourceLink(documentId: string, clauseId: string | null): string 
 }
 
 export default function ObligationsPage(): ReactNode {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [filters, setFilters] = useState<ObligationFilters>({});
+  const [converting, setConverting] = useState<ObligationResponse | null>(null);
 
   const documents = useQuery({ queryKey: ["documents"], queryFn: listDocuments });
 
@@ -195,10 +200,13 @@ export default function ObligationsPage(): ReactNode {
                   </Link>
                   <button
                     type="button"
-                    disabled
-                    title="Task creation arrives in Phase 21"
+                    disabled={!isAdmin}
+                    title={isAdmin ? undefined : "Only an admin can create tasks"}
+                    onClick={() => setConverting(obligation)}
                     data-testid={`convert-${obligation.id}`}
-                    className="ml-2 rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-400"
+                    className={`ml-2 rounded border border-slate-300 px-3 py-1.5 text-xs font-medium ${
+                      isAdmin ? "text-slate-700 hover:bg-slate-50" : "text-slate-400"
+                    }`}
                   >
                     Convert to task
                   </button>
@@ -207,6 +215,10 @@ export default function ObligationsPage(): ReactNode {
             ))}
           </tbody>
         </table>
+      )}
+
+      {converting && (
+        <ConvertToTaskDialog obligation={converting} onClose={() => setConverting(null)} />
       )}
     </div>
   );

@@ -10,6 +10,8 @@ const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const DocumentsPage = lazy(() => import("@/pages/DocumentsPage"));
 const DocumentReviewPage = lazy(() => import("@/pages/DocumentReviewPage"));
 const ObligationsPage = lazy(() => import("@/pages/ObligationsPage"));
+const TasksPage = lazy(() => import("@/pages/TasksPage"));
+const TaskDetailPage = lazy(() => import("@/pages/TaskDetailPage"));
 
 const router = createBrowserRouter([
   {
@@ -34,6 +36,8 @@ const router = createBrowserRouter([
       { path: "/documents", element: <DocumentsPage /> },
       { path: "/documents/:documentId", element: <DocumentReviewPage /> },
       { path: "/obligations", element: <ObligationsPage /> },
+      { path: "/tasks", element: <TasksPage /> },
+      { path: "/tasks/:taskId", element: <TaskDetailPage /> },
     ],
   },
   { path: "*", element: <NotFoundPage /> },

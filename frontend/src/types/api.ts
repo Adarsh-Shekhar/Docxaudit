@@ -19,7 +19,6 @@ export interface UserResponse {
   id: string;
   email: string;
   role: "admin" | "member";
-  organization_id: string;
   created_at: string;
 }
 
@@ -134,6 +133,47 @@ export interface ObligationResponse {
   citation_offset_end: number;
   verified_at: string;
   created_at: string;
+}
+
+// ── tasks (Phase 20/21) ──────────────────────────────────────────────────────
+
+export type TaskStatus = "open" | "in_progress" | "done";
+
+export type RecurrenceRule = "none" | "yearly" | "monthly" | "quarterly";
+
+export interface TaskResponse {
+  id: string;
+  obligation_id: string | null;
+  document_id: string | null;
+  document_filename: string | null;
+  title: string;
+  description: string;
+  due_date: string | null;
+  recurrence_rule: RecurrenceRule;
+  owner_id: string;
+  owner_email: string;
+  status: TaskStatus;
+  is_overdue: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskCreateRequest {
+  obligation_id?: string | null;
+  title?: string;
+  description?: string;
+  due_date?: string | null;
+  recurrence_rule?: RecurrenceRule;
+  owner_id: string;
+}
+
+export interface TaskUpdateRequest {
+  title?: string;
+  description?: string;
+  due_date?: string | null;
+  recurrence_rule?: RecurrenceRule;
+  owner_id?: string;
+  status?: TaskStatus;
 }
 
 // ── API errors ───────────────────────────────────────────────────────────────

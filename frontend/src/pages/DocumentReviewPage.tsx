@@ -1,64 +1,37 @@
-/** Document review page (Phase 17): two-pane layout — clause list (read-only
- * selection; accept/edit/reject actions + progress land in Phase 18) and the
- * document viewer (PDF with highlight overlay, DOCX as highlighted text). */
+/** Document review page (Phases 17–18): two-pane verification workspace —
+ * clause list with Accept/Edit/Reject + progress (Phase 18) beside the
+ * document viewer (PDF highlight overlay or highlighted DOCX text, Phase 17).
+ *
+ * Alpha DoD: upload → extraction progress → review/verify each clause →
+ * confirmed obligations listed with a conscious full-review acknowledgment.
+ */
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { listClauses } from "@/api/documents";
-import { getDocumentText } from "@/api/documents";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { decideClause, getDocumentText, listClauses } from "@/api/documents";
 import { fetchDocumentBytes } from "@/api/content";
 import { errorMessage } from "@/api/client";
-import type { ClauseResponse, ObligationType } from "@/types/api";
-import { ErrorState, EmptyState } from "@/components/ErrorState";
+import { useAuth } from "@/hooks/useAuth";
+import type { ClauseUpdateRequest } from "@/types/api";
+import { EmptyState, ErrorState } from "@/components/ErrorState";
 import { InlineSpinner } from "@/components/FullPageLoader";
+import ClauseList from "@/components/ClauseList";
+import ReviewCompletePanel from "@/components/ReviewCompletePanel";
 import DocumentViewer from "@/components/DocumentViewer";
 import TextViewer from "@/components/TextViewer";
 
-const TYPE_LABEL: Record<ObligationType, string> = {
-  renewal: "Renewal",
-  termination_notice: "Termination notice",
-  payment_trigger: "Payment",
-  evidence_compliance: "Evidence/compliance",
-  other: "Other",
-};
-
-function ClauseListItem({
-  clause,
-  selected,
-  onSelect,
-}: {
-  clause: ClauseResponse;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      data-testid={`clause-item-${clause.id}`}
-      data-selected={selected}
-      className={`w-full rounded border p-3 text-left transition-colors ${
-        selected ? "border-slate-500 bg-slate-50" : "border-slate-200 hover:bg-slate-50"
-      }`}
-    >
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-          {TYPE_LABEL[clause.obligation_type] ?? clause.obligation_type}
-        </span>
-        <span className="text-xs text-slate-500">
-          {clause.page_number !== null ? `p. ${clause.page_number}` : "§ text"}
-          {" · "}
-          {Math.round(clause.confidence_score * 100)}%
-        </span>
-      </div>
-      <p className="line-clamp-3 text-sm text-slate-800">{clause.plain_language_text}</p>
-    </button>
-  );
+interface DecideArgs {
+  clauseId: string;
+  decision: ClauseUpdateRequest;
 }
 
 export default function DocumentReviewPage(): ReactNode {
   const { documentId } = useParams<{ documentId: string }>();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [selectedClauseId, setSelectedClauseId] = useState<string | null>(null);
+
+  const canDecide = user?.role === "admin";
 
   const clauses = useQuery({
     queryKey: ["clauses", documentId],
@@ -79,6 +52,31 @@ export default function DocumentReviewPage(): ReactNode {
     staleTime: Infinity,
   });
 
+  // Phase 18.3: wire decisions to PATCH /clauses/{id}; refresh progress on
+  // success — and on failure too, since a 409 means someone already decided
+  // it and our copy is stale.
+  const decide = useMutation({
+    mutationFn: ({ clauseId, decision }: DecideArgs) => decideClause(clauseId, decision),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["clauses", documentId] });
+    },
+  });
+
+  // Full-review acknowledgment (Phase 18.5) — per-browser, see component note.
+  const ackKey = documentId ? `obt.review-ack.${documentId}` : null;
+  const [ackSyncedKey, setAckSyncedKey] = useState<string | null>(null);
+  const [acknowledgedAt, setAcknowledgedAt] = useState<string | null>(null);
+  if (ackKey !== ackSyncedKey) {
+    setAckSyncedKey(ackKey);
+    setAcknowledgedAt(ackKey ? localStorage.getItem(ackKey) : null);
+  }
+  const acknowledge = () => {
+    if (!ackKey) return;
+    const now = new Date().toISOString();
+    localStorage.setItem(ackKey, now);
+    setAcknowledgedAt(now);
+  };
+
   if (clauses.isLoading || documentText.isLoading) {
     return <InlineSpinner label="Loading review…" />;
   }
@@ -93,15 +91,19 @@ export default function DocumentReviewPage(): ReactNode {
 
   const isPdf = (documentText.data?.mime_type ?? "").endsWith("pdf");
   const clauseList = clauses.data?.clauses ?? [];
+  const progress = clauses.data?.progress ?? { reviewed: 0, total: clauseList.length };
   const selectedClause = clauseList.find((c) => c.id === selectedClauseId) ?? null;
+  const decidingClauseId = decide.isPending ? (decide.variables?.clauseId ?? null) : null;
+  const fullyReviewed = progress.total > 0 && progress.reviewed === progress.total;
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">{documentText.data?.filename}</h1>
           <p className="text-xs text-slate-500">
-            Click a clause to highlight its source span in the document.
+            Click a clause to highlight its source span. Accept, correct, or reject each clause —
+            nothing is confirmed without a human decision.
           </p>
         </div>
         <Link to="/documents" className="text-sm text-slate-600 underline">
@@ -109,19 +111,63 @@ export default function DocumentReviewPage(): ReactNode {
         </Link>
       </div>
 
+      {/* R-1 / Phase 18.6: disclaimer adjacent to the extracted text itself,
+          not only in the global banner. */}
+      <p
+        role="note"
+        data-testid="review-disclaimer"
+        className="mb-3 rounded border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900"
+      >
+        ⚠️ Automated summaries — not legal advice. Each summary is descriptive; verify it against
+        the highlighted source text before accepting.
+      </p>
+
+      {decide.isError && (
+        <p
+          role="alert"
+          data-testid="decision-error"
+          className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+        >
+          {errorMessage(decide.error)}
+        </p>
+      )}
+
+      {fullyReviewed && (
+        <ReviewCompletePanel
+          clauses={clauseList}
+          acknowledgedAt={acknowledgedAt}
+          onAcknowledge={acknowledge}
+        />
+      )}
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[380px_1fr]">
         <aside className="flex max-h-[75vh] flex-col gap-2 overflow-auto pr-1">
           {clauseList.length === 0 ? (
-            <EmptyState title="No clauses extracted yet" hint="Run extraction from the Documents page." />
+            <EmptyState
+              title="No clauses extracted yet"
+              hint="Run extraction from the Documents page."
+            />
           ) : (
-            clauseList.map((clause) => (
-              <ClauseListItem
-                key={clause.id}
-                clause={clause}
-                selected={clause.id === selectedClauseId}
-                onSelect={() => setSelectedClauseId(clause.id)}
+            <>
+              {!canDecide && (
+                <p
+                  data-testid="read-only-note"
+                  className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600"
+                >
+                  Read-only: only an admin can accept, edit, or reject clauses. You can still open
+                  each clause to review its source text.
+                </p>
+              )}
+              <ClauseList
+                clauses={clauseList}
+                progress={progress}
+                selectedClauseId={selectedClauseId}
+                canDecide={canDecide}
+                decidingClauseId={decidingClauseId}
+                onSelect={setSelectedClauseId}
+                onDecide={(clauseId, decision) => decide.mutate({ clauseId, decision })}
               />
-            ))
+            </>
           )}
         </aside>
 
@@ -135,7 +181,10 @@ export default function DocumentReviewPage(): ReactNode {
                 onSelectClause={(clause) => setSelectedClauseId(clause.id)}
               />
             ) : documentBytes.isError ? (
-              <ErrorState message={errorMessage(documentBytes.error)} onRetry={() => void documentBytes.refetch()} />
+              <ErrorState
+                message={errorMessage(documentBytes.error)}
+                onRetry={() => void documentBytes.refetch()}
+              />
             ) : (
               <InlineSpinner label="Loading document…" />
             )

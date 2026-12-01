@@ -120,6 +120,22 @@ export interface ClauseUpdateRequest {
   obligation_type?: ObligationType;
 }
 
+// ── obligations (Phase 19) ───────────────────────────────────────────────────
+
+export interface ObligationResponse {
+  id: string;
+  document_id: string;
+  document_filename: string;
+  extracted_clause_id: string | null;
+  obligation_type: ObligationType;
+  description: string;
+  citation_page: number | null;
+  citation_offset_start: number;
+  citation_offset_end: number;
+  verified_at: string;
+  created_at: string;
+}
+
 // ── API errors ───────────────────────────────────────────────────────────────
 
 export interface ApiError {

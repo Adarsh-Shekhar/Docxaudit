@@ -624,15 +624,17 @@
 **Objective:** Surface verified obligations as a first-class list, filterable and traceable to source.
 
 **Tasks:**
-- [ ] 19.1 `api/obligations.py`: `GET /obligations` (filterable by document, type, date range), `GET /obligations/{id}` (includes citation + source document link).
-- [ ] 19.2 `pages/Obligations.tsx`: list view with filters; each row links to source document + highlighted span; "Convert to task" action (Phase 21).
-- [ ] 19.3 Tests: list returns only org's obligations; filters work; citation present.
+- [x] 19.1 `api/obligations.py`: `GET /obligations` (filterable by document, type, date range), `GET /obligations/{id}` (includes citation + source document link).
+- [x] 19.2 `pages/Obligations.tsx`: list view with filters; each row links to source document + highlighted span; "Convert to task" action (Phase 21).
+- [x] 19.3 Tests: list returns only org's obligations; filters work; citation present.
 
 **Deliverables:** Obligations endpoints + list UI + tests.
 
 **Definition of Done:** Verified obligations appear in a filterable list with working citation links.
 
 **Dependencies:** Phase 18.
+
+> **Status (2026-12-01):** Done — `api/obligations.py` (`GET /obligations` with `document_id` / `obligation_type` / `verified_from` / `verified_to` / `limit`, `GET /obligations/{id}`); read-only by design (obligations still come only from human clause decisions, R-2). Org scoping via the joined `Document` — obligations carry no `organization_id` of their own (single source of truth); foreign ids yield `[]`/404, no existence leak. Date filters are inclusive UTC calendar days (`verified_from > verified_to` → 422). Response embeds `document_filename` plus `citation_page` / `citation_offset_start` / `citation_offset_end` and `extracted_clause_id` for the source jump (R-5). Frontend: `api/obligations.ts`, `pages/ObligationsPage.tsx` (document/type/date filters, clear-filters, citation text `p. 2 · chars 120–170`, "View source" → `/documents/{id}?clauseId={clauseId}`), nav link + route; `DocumentReviewPage` now reads `?clauseId=` to pre-select the clause, which scrolls the viewer to its page and renders the stronger selected highlight. "Convert to task" present but disabled until Phase 21. **5 new backend tests (87 total) + 3 new Vitest tests (27 total).** Live browser smoke (seeded clauses, decisions via the real API): 4 rows newest-first, type filter narrows to 1, deep link selects the exact clause (`data-selected="true"` highlight), no console errors.
 
 ---
 

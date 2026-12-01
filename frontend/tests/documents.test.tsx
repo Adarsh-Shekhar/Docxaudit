@@ -56,7 +56,7 @@ function renderPage() {
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   mockUseAuth.mockReturnValue({
-    user: { id: "u1", email: "admin@example.com", role: "admin", organization_id: "o1", created_at: "" },
+    user: { id: "u1", email: "admin@example.com", role: "admin", created_at: "" },
     org: { id: "o1", name: "Acme", created_at: "" },
     isAuthenticated: true,
     initialized: true,

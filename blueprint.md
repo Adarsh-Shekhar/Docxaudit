@@ -68,7 +68,7 @@ Each phase has an explicit **Definition of Done** — don't start the next phase
 ### Phase 0 — Foundations
 **Implements:** infrastructure baseline, FR-5.1/FR-5.2
 
-- [ ] Scaffold `backend/` (FastAPI) and `frontend/` (React + Vite) per the structure above *(all backend phases 2–13 + 20 done; frontend Phases 14–19 done: auth + documents + review viewer with bbox highlights + verification UI with accept/edit/reject, progress, and fully-reviewed checkpoint + filterable obligations list with citation deep-links — **Alpha DoD met**; task backend (create/assign/due/recurrence/status/audit) done with org-scoped schema; Phases 21+ (task UI, calendar, notifications) pending)*
+- [ ] Scaffold `backend/` (FastAPI) and `frontend/` (React + Vite) per the structure above *(all backend phases 2–13 + 20 done; frontend Phases 14–21 done: auth + documents + review viewer with bbox highlights + verification UI + filterable obligations list with citation deep-links + task list/board, convert-to-task dialog, task detail with status transitions and edits — **Alpha DoD met**; task backend (create/assign/due/recurrence/status/audit) done with org-scoped schema; Phases 22+ (evidence, audit timeline, calendar, notifications) pending)*
 - [ ] ~~`docker-compose.yml` for local Postgres~~ → removed (2026-11-03): local dev uses a Neon dev database directly; no Docker
 - [ ] GitHub repo + Actions CI (lint + test stub) *(ci.yml written; must be pushed to GitHub to verify green — pending user)*
 - [x] `Organization` and `User` models + Alembic migration *(full 9-table initial migration `cc9a63fd79ed`, rollback-tested 2026-11-03)*

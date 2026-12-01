@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ObligationsPage from "@/pages/ObligationsPage";
 import * as obligationsApi from "@/api/obligations";
 import * as documentsApi from "@/api/documents";
+import { useAuth } from "@/hooks/useAuth";
 import type { ObligationResponse } from "@/types/api";
 
 vi.mock("@/api/obligations", () => ({
@@ -19,8 +20,12 @@ vi.mock("@/api/documents", () => ({
   listDocuments: vi.fn(),
 }));
 
+vi.mock("@/api/users", () => ({ listUsers: vi.fn() }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: vi.fn() }));
+
 const mockListObligations = vi.mocked(obligationsApi.listObligations);
 const mockListDocuments = vi.mocked(documentsApi.listDocuments);
+const mockUseAuth = vi.mocked(useAuth);
 
 function obligation(overrides: Partial<ObligationResponse> = {}): ObligationResponse {
   return {
@@ -54,6 +59,20 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockListDocuments.mockResolvedValue([]);
   mockListObligations.mockResolvedValue([obligation()]);
+  mockUseAuth.mockReturnValue({
+    user: {
+      id: "u1",
+      email: "admin@example.com",
+      role: "admin",
+      created_at: "2026-01-01T00:00:00Z",
+    },
+    org: { id: "o1", name: "Acme", created_at: "2026-01-01T00:00:00Z" },
+    isAuthenticated: true,
+    initialized: true,
+    login: vi.fn(),
+    register: vi.fn(),
+    logout: vi.fn(),
+  });
 });
 
 describe("ObligationsPage (Phase 19)", () => {
@@ -67,8 +86,8 @@ describe("ObligationsPage (Phase 19)", () => {
     const link = screen.getByTestId("source-link-ob-1");
     expect(link).toHaveAttribute("href", "/documents/doc-1?clauseId=clause-1");
 
-    // Task conversion is present but disabled until Phase 21.
-    expect(screen.getByTestId("convert-ob-1")).toBeDisabled();
+    // Task conversion is available to admins since Phase 21.
+    expect(screen.getByTestId("convert-ob-1")).toBeEnabled();
   });
 
   it("filters by type through the API layer", async () => {

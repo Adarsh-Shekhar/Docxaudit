@@ -673,18 +673,20 @@
 **Objective:** UI for creating, viewing, filtering, and updating tasks.
 
 **Tasks:**
-- [ ] 21.1 `pages/Tasks.tsx` / `components/TaskBoard.tsx`: list/board view of tasks with status columns or filterable table.
-- [ ] 21.2 "Convert to task" flow from an Obligation: modal with title (pre-filled from obligation), due date picker, owner dropdown (org members), recurrence selector.
-- [ ] 21.3 Task detail view: edit fields, status transition buttons, evidence section (Phase 22), audit trail view.
-- [ ] 21.4 Filtering UI: status, owner, due-date range, source document.
-- [ ] 21.5 Empty/loading/error states.
-- [ ] 21.6 Tests: create task flow; status transition; filter application.
+- [x] 21.1 `pages/Tasks.tsx` / `components/TaskBoard.tsx`: list/board view of tasks with status columns or filterable table.
+- [x] 21.2 "Convert to task" flow from an Obligation: modal with title (pre-filled from obligation), due date picker, owner dropdown (org members), recurrence selector.
+- [x] 21.3 Task detail view: edit fields, status transition buttons, evidence section (Phase 22), audit trail view.
+- [x] 21.4 Filtering UI: status, owner, due-date range, source document.
+- [x] 21.5 Empty/loading/error states.
+- [x] 21.6 Tests: create task flow; status transition; filter application.
 
 **Deliverables:** Task UI + tests.
 
 **Definition of Done:** User can convert a verified obligation into a task with owner + due date, update status, and filter — all in the browser.
 
 **Dependencies:** Phase 20, Phase 19.
+
+> **Status (2026-12-01):** Done — `api/tasks.ts` + `api/users.ts`; `pages/TasksPage.tsx` (filterable table: status, owner, due-from/to, source document, clear-filters; overdue row tint + badge, recurrence note, source-document link); `pages/TaskDetailPage.tsx` (status buttons driven by `GET /tasks/{id}/transitions`, admin edit form for title/description/owner/due/recurrence with per-task-version form reset, member read-only view); `components/ConvertToTaskDialog.tsx` (title pre-filled from the obligation, owner dropdown from `GET /users`, date picker, recurrence) wired to the previously disabled "Convert to task" action (admins; members see it disabled). Evidence and change-history sections are explicit Phase 22/23 placeholders rather than dead ends. Nav + routes `/tasks`, `/tasks/:taskId`. **7 new Vitest tests (34 frontend total);** tsc, eslint, and `vite build` clean. **Live browser smoke:** convert a seeded renewal obligation → task with prefilled title/owner/due/quarterly recurrence, detail shows correct metadata, Open → In progress → Done transitions with the button set updating to Reopen only, list filters by status (done = 1 row, open = empty state), no console errors.
 
 ---
 

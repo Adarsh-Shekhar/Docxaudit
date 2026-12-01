@@ -1,4 +1,10 @@
-"""Task model (Phase 3.2, functionality in Phase 20)."""
+"""Task model (Phase 3.2; org scoping added in Phase 20).
+
+`organization_id` is stored directly (not derived through `obligation_id`)
+so standalone tasks and org-scoped filtering do not depend on the source
+obligation surviving. Tasks created from an obligation are validated to be
+in the same organization as that obligation's document.
+"""
 from __future__ import annotations
 
 import uuid
@@ -22,6 +28,9 @@ class Task(Base):
     __tablename__ = "tasks"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     obligation_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(), ForeignKey("obligations.id", ondelete="CASCADE"), nullable=True
     )

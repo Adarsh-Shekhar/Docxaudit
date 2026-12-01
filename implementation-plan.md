@@ -645,22 +645,24 @@
 **Objective:** Convert verified obligations into tasks with owner, due date, recurrence, status, and audit trail — the accountability core (G3).
 
 **Tasks:**
-- [ ] 20.1 `services/tasks.py`: business logic for task creation from an obligation, status transitions, owner assignment, filtering.
-- [ ] 20.2 `api/tasks.py`:
+- [x] 20.1 `services/tasks.py`: business logic for task creation from an obligation, status transitions, owner assignment, filtering.
+- [x] 20.2 `api/tasks.py`:
   - `POST /tasks`: create task from obligation (or standalone) with title, description, due_date, recurrence_rule, owner_id. Validate owner is in the same org.
   - `GET /tasks`: filterable by status, owner, due_date range, source document (via obligation.document).
   - `PATCH /tasks/{id}`: update status (open→in_progress→done), owner, due_date, recurrence, title, description. Status transitions validated (e.g., done→open allowed for reopen).
   - `POST /tasks/{id}/evidence`: handled in Phase 22; stub here.
-- [ ] 20.3 Audit log entry on every task mutation (FR-3.4).
-- [ ] 20.4 Due date validation: must be a valid date; past dates allowed but flagged.
-- [ ] 20.5 Recurrence: store simple string ("none", "yearly", "monthly", "quarterly") per TRD §4 design note. Parsing/next-date logic in Phase 29.
-- [ ] 20.6 Tests: create from obligation; assign owner (same org required); status transitions; filters; audit entries written; cross-org access blocked.
+- [x] 20.3 Audit log entry on every task mutation (FR-3.4).
+- [x] 20.4 Due date validation: must be a valid date; past dates allowed but flagged.
+- [x] 20.5 Recurrence: store simple string ("none", "yearly", "monthly", "quarterly") per TRD §4 design note. Parsing/next-date logic in Phase 29.
+- [x] 20.6 Tests: create from obligation; assign owner (same org required); status transitions; filters; audit entries written; cross-org access blocked.
 
 **Deliverables:** Task endpoints + audit logging + tests.
 
 **Definition of Done:** A verified obligation becomes a task with named owner and due date via API; status transitions and filters work; audit trail populated; tested.
 
 **Dependencies:** Phase 19.
+
+> **Status (2026-12-01):** Done — `services/tasks.py` (owner/org validation, obligation scoping, transition table, overdue computation, audit details) + `api/tasks.py` (`POST` 201, `GET` list with `status`/`owner_id`/`due_from`/`due_to`/`document_id`/`limit`, `GET /{id}`, `PATCH /{id}`, `GET /{id}/transitions`, evidence stub → 501 "Phase 22"). **Schema decision:** `Task.organization_id` added (FK organizations, CASCADE) so standalone tasks work and scoping never depends on the source obligation; migration `9f2c7b1d4e6a` backfills through obligation→document and round-trips on SQLite; TRD §4/§5 updated. Title/description derive from the obligation when omitted (standalone requires a title; 422 otherwise); `recurrence_rule` constrained to none|yearly|monthly|quarterly; due dates in the past allowed and surfaced as `is_overdue` (done tasks never overdue). Transitions: open→in_progress|done, in_progress→open|done, done→open (reopen); same status or done→in_progress → 409. **Role decision (FR-5.1):** admin mutates, member reads (member can still be an owner; evidence in Phase 22 is the member write path). Every create/update writes `task.created` / `task.updated` with a `changes` map (audit readback covered in Phase 23). Cross-org ids → 404/empty. **9 new tests (96 backend total);** ruff + mypy clean (43 files).
 
 ---
 

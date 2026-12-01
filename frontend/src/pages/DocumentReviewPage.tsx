@@ -6,7 +6,7 @@
  * confirmed obligations listed with a conscious full-review acknowledgment.
  */
 import { useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { decideClause, getDocumentText, listClauses } from "@/api/documents";
 import { fetchDocumentBytes } from "@/api/content";
@@ -29,7 +29,12 @@ export default function DocumentReviewPage(): ReactNode {
   const { documentId } = useParams<{ documentId: string }>();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [selectedClauseId, setSelectedClauseId] = useState<string | null>(null);
+  // Deep link from the obligations list: ?clauseId=<id> pre-selects and
+  // highlights the clause's source span (Phase 19.2 citation links).
+  const [searchParams] = useSearchParams();
+  const [selectedClauseId, setSelectedClauseId] = useState<string | null>(
+    searchParams.get("clauseId"),
+  );
 
   const canDecide = user?.role === "admin";
 

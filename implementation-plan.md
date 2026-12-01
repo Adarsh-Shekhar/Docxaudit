@@ -592,19 +592,20 @@
 ---
 
 ### Phase 18 — Verification UI (Clause List + Actions + Progress)
+> **Status (2026-12-01):** Done — Alpha DoD met and live-verified. `ClauseList` + `ClauseCard` (type badge, summary, confidence, status); low-confidence clauses flagged (`< 0.6` composite, documented in `lib/clauses.ts`) **and sorted to the top — never hidden (R-4)**; Accept / inline Edit (text + type) / Reject with confirm dialog wired to `PATCH /clauses/{id}` via TanStack mutation (invalidate on settle; 409 shown gracefully); "N of M clauses reviewed" progress bar (FR-2.5); fully-reviewed checkpoint panel lists confirmed obligations + rejected count and requires a conscious "I have reviewed this document" acknowledgment (per-browser localStorage; individual decisions are already in the server audit trail — documented v1 simplification); page-level disclaimer adjacent to the extracted text (R-1/18.6); members get a read-only view (no actions, explanatory note). **7 new Vitest+RTL tests (24 frontend total).** Live browser smoke (seeded clauses, no LLM key): low-confidence sort/flags, accept → 20%, edit → 40% + "Edited & accepted", reject-with-confirm → 60%, checkpoint at 100% with 4 confirmed + 1 excluded, acknowledgment persisted across reload — no console errors.
 **Implements:** FR-2.1, FR-2.3, FR-2.4, FR-2.5; R-2, R-4
 **Milestone:** M1 (Alpha DoD)
 
 **Objective:** Complete the Alpha loop in the browser: side-by-side viewer + clause list, Accept/Edit/Reject, progress indicator, low-confidence flagging never hidden.
 
 **Tasks:**
-- [ ] 18.1 `components/ClauseList.tsx`: list clauses for a document; each shows type badge, plain-language summary, confidence indicator, status. Low-confidence clauses visually flagged (color + icon + sorted toward top for review) — never hidden (R-4).
-- [ ] 18.2 `components/ClauseCard.tsx` actions: Accept, Edit (inline edit of plain-language text + type), Reject. Confirm dialogs for reject.
-- [ ] 18.3 Wire actions to `PATCH /clauses/{id}`; on success, invalidate queries and update progress.
-- [ ] 18.4 Progress indicator: "6 of 9 clauses reviewed" (FR-2.5) with a progress bar.
-- [ ] 18.5 "Document fully reviewed" checkpoint (PRD §10 risk mitigation): when all clauses are decided, show a summary screen listing accepted obligations and a conscious "I have reviewed this document" confirmation. This makes gaps a conscious human call, not a silent one.
-- [ ] 18.6 Disclaimer visible on this page (R-1) — already in layout, but ensure it's adjacent to extracted text too.
-- [ ] 18.7 Tests: accept/edit/reject flows; progress updates; low-confidence clause renders flag; member role sees read-only view.
+- [x] 18.1 `components/ClauseList.tsx`: list clauses for a document; each shows type badge, plain-language summary, confidence indicator, status. Low-confidence clauses visually flagged (color + icon + sorted toward top for review) — never hidden (R-4).
+- [x] 18.2 `components/ClauseCard.tsx` actions: Accept, Edit (inline edit of plain-language text + type), Reject. Confirm dialogs for reject.
+- [x] 18.3 Wire actions to `PATCH /clauses/{id}`; on success, invalidate queries and update progress.
+- [x] 18.4 Progress indicator: "6 of 9 clauses reviewed" (FR-2.5) with a progress bar.
+- [x] 18.5 "Document fully reviewed" checkpoint (PRD §10 risk mitigation): when all clauses are decided, show a summary screen listing accepted obligations and a conscious "I have reviewed this document" confirmation. This makes gaps a conscious human call, not a silent one.
+- [x] 18.6 Disclaimer visible on this page (R-1) — already in layout, but ensure it's adjacent to extracted text too.
+- [x] 18.7 Tests: accept/edit/reject flows; progress updates; low-confidence clause renders flag; member role sees read-only view.
 
 **Deliverables:** Verification UI + tests.
 

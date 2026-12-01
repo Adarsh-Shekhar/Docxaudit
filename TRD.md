@@ -166,7 +166,7 @@ Obligation                      -- created only on human acceptance
  │   created_by (FK → User), verified_at
 
 Task
- ├── id, obligation_id (FK), title, description, due_date,
+ ├── id, organization_id (FK), obligation_id (FK, nullable), title, description, due_date,
  │   recurrence_rule (nullable), owner_id (FK → User),
  │   status (open|in_progress|done), created_at, updated_at
 
@@ -186,6 +186,7 @@ AuditLog
 - `ExtractedClause` and `Obligation` are deliberately separate tables. The former is provisional AI output; the latter only ever contains human-verified data. This separation is what makes R-2 in `rules.md` enforceable at the schema level, not just by convention.
 - `citation_page` / `citation_offset` are carried onto `Obligation` (not just `ExtractedClause`) so a verified obligation remains traceable to its source even if the original extraction record is later pruned.
 - `recurrence_rule` on `Task` uses a simple string convention (e.g., `"yearly"`, `"none"`) rather than a full RFC 5545 RRULE — sufficient for the recurrence patterns contracts actually need (see PRD.md, Open Questions).
+- `Task.organization_id` is stored directly (Phase 20) rather than derived through `obligation_id`: tasks can be standalone ("or standalone" in the Phase 20 plan), and org scoping must not depend on the source obligation. Tasks created from an obligation are validated to sit in the same organization as that obligation's document.
 
 ---
 
@@ -199,7 +200,7 @@ AuditLog
 | **Documents** | `POST /documents` (upload) · `GET /documents` · `GET /documents/{id}` · `DELETE /documents/{id}` · `POST /documents/{id}/extract` (trigger pipeline) · `GET /documents/{id}/status` (poll extraction progress) |
 | **Clauses** | `GET /documents/{id}/clauses` · `PATCH /clauses/{id}` (accept/edit/reject) |
 | **Obligations** | `GET /obligations` · `GET /obligations/{id}` |
-| **Tasks** | `POST /tasks` · `GET /tasks` (filterable by status/owner/date) · `PATCH /tasks/{id}` · `POST /tasks/{id}/evidence` |
+| **Tasks** | `POST /tasks` · `GET /tasks` (filterable by status/owner/date/document) · `GET /tasks/{id}` · `PATCH /tasks/{id}` · `GET /tasks/{id}/transitions` · `POST /tasks/{id}/evidence` |
 | **Calendar** | `GET /calendar?from=&to=` (tasks + obligations in range) |
 | **Notifications** | `GET /notifications` · `PATCH /notifications/{id}/read` · `PATCH /notifications/preferences` |
 

@@ -743,15 +743,17 @@
 **Objective:** Provide a date-range endpoint returning tasks (and obligations) for calendar rendering.
 
 **Tasks:**
-- [ ] 24.1 `api/calendar.py`: `GET /calendar?from=&to=` returns events: each task as `{id, title, due_date, status, owner, obligation_type?}`; include obligations without tasks? Decision: include only tasks (obligations become tasks in Phase 20); document.
-- [ ] 24.2 Date-range validation; max range limit (e.g., 90 days) to protect free-tier DB compute.
-- [ ] 24.3 Tests: range filtering; org scoping; empty range.
+- [x] 24.1 `api/calendar.py`: `GET /calendar?from=&to=` returns events: each task as `{id, title, due_date, status, owner, obligation_type?}`; include obligations without tasks? Decision: include only tasks (obligations become tasks in Phase 20); document.
+- [x] 24.2 Date-range validation; max range limit (e.g., 90 days) to protect free-tier DB compute.
+- [x] 24.3 Tests: range filtering; org scoping; empty range.
 
 **Deliverables:** Calendar endpoint + tests.
 
 **Definition of Done:** `/calendar?from=&to=` returns correctly filtered, org-scoped events; tested.
 
 **Dependencies:** Phase 20.
+
+> **Status (2026-12-02):** Done — `api/calendar.py` + `services/calendar.py` + `schemas/calendar.py`. **Decision:** tasks only — obligations are excluded until a human converts them (otherwise unowned work would double-count); documented in the service docstring and TRD. Events carry `id`, `title`, `due_date`, `status`, `owner_id`/`owner_email`, optional `obligation_type`, and the source `document_id`/`document_filename` for the Phase 25 UI. `from`/`to` are required, inclusive, and reject `to < from`; windows wider than **90 days** return 422 (exactly 90 is allowed). Results are org-scoped and ordered by due date then id. **5 new tests (108 backend total);** ruff + mypy clean (49 files). **Live smoke:** December window returned the two seeded tasks in date order, a February window returned `[]`, and a 364-day window returned 422.
 
 ---
 

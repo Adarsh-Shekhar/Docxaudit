@@ -205,7 +205,7 @@ AuditLog
 | **Obligations** | `GET /obligations` · `GET /obligations/{id}` |
 | **Tasks** | `POST /tasks` · `GET /tasks` (filterable by status/owner/date/document) · `GET /tasks/{id}` · `PATCH /tasks/{id}` · `GET /tasks/{id}/transitions` · `GET /tasks/{id}/audit` (change history) |
 | **Evidence** | `POST /tasks/{id}/evidence` (multipart) · `GET /tasks/{id}/evidence` · `GET /evidence/{id}` (base64 JSON) · `DELETE /evidence/{id}` |
-| **Calendar** | `GET /calendar?from=&to=` (tasks + obligations in range) |
+| **Calendar** | `GET /calendar?from=&to=` (tasks due in range, inclusive, max 90 days) |
 | **Notifications** | `GET /notifications` · `PATCH /notifications/{id}/read` · `PATCH /notifications/preferences` |
 
 All endpoints (except `/auth/*`) require a valid JWT and are scoped to the caller's `organization_id` server-side — never trust an org ID passed from the client.

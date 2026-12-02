@@ -37,7 +37,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    from app.api import auth, clauses, documents, evidence, obligations, orgs, tasks
+    from app.api import auth, calendar, clauses, documents, evidence, obligations, orgs, tasks
 
     app_.include_router(auth.router)
     app_.include_router(orgs.router)
@@ -47,6 +47,7 @@ def create_app() -> FastAPI:
     app_.include_router(obligations.router)
     app_.include_router(tasks.router)
     app_.include_router(evidence.router)
+    app_.include_router(calendar.router)
 
     @app_.get("/health", tags=["ops"])
     def health() -> dict[str, Any]:

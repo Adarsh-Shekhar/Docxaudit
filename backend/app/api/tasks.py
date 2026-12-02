@@ -5,8 +5,7 @@ edit anything"); `member` reads tasks and, from Phase 22, attaches evidence
 ("can be assigned tasks, attach evidence, view obligations"). A member can
 therefore be an owner without being able to mutate the task.
 
-Evidence upload is a Phase 22 endpoint; the stub here keeps the surface
-honest (501 with the phase that implements it) instead of silently 404ing.
+Evidence upload lives in `api/evidence.py` (Phase 22).
 """
 from __future__ import annotations
 
@@ -124,12 +123,3 @@ def allowed_transitions(task_id: uuid.UUID, user: CurrentUser, db: DbSession) ->
     except TaskError as exc:
         raise _http_error(exc) from None
     return [s.value for s in sorted(ALLOWED_STATUS_TRANSITIONS[task.status], key=lambda s: s.value)]
-
-
-@router.post("/{task_id}/evidence", status_code=status.HTTP_501_NOT_IMPLEMENTED, dependencies=_ADMIN_ONLY)
-def upload_evidence_stub(task_id: uuid.UUID) -> dict[str, str]:
-    """Stub: evidence attachments arrive in Phase 22."""
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Evidence attachments are implemented in Phase 22",
-    )

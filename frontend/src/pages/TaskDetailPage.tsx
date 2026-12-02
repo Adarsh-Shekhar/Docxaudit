@@ -21,6 +21,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { ErrorState } from "@/components/ErrorState";
 import { InlineSpinner } from "@/components/FullPageLoader";
+import { TaskEvidencePanel } from "@/components/TaskEvidencePanel";
 
 interface TaskEditFormProps {
   task: TaskResponse;
@@ -277,12 +278,8 @@ export default function TaskDetailPage(): ReactNode {
         </section>
       )}
 
-      <section className="mb-4 rounded border border-dashed border-slate-300 p-4">
-        <h2 className="mb-1 text-sm font-semibold text-slate-800">Evidence</h2>
-        <p className="text-xs text-slate-500">
-          Evidence attachments arrive in Phase 22. When they do, proof of completion will live
-          here.
-        </p>
+      <section className="mb-4">
+        <TaskEvidencePanel taskId={task.id} />
       </section>
 
       <section className="rounded border border-dashed border-slate-300 p-4">

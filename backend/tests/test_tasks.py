@@ -343,11 +343,3 @@ def test_cross_org_isolation(task_setup: dict[str, object], client: TestClient) 
     assert foreign_obligation.status_code == 404
     assert foreign_obligation.json()["detail"] == "Obligation not found"
 
-
-def test_evidence_endpoint_is_a_phase_22_stub(
-    task_setup: dict[str, object], client: TestClient
-) -> None:
-    task = _create(client, task_setup)
-    resp = client.post(f"/tasks/{task['id']}/evidence", headers=_auth(task_setup["admin"]))
-    assert resp.status_code == 501
-    assert "Phase 22" in resp.json()["detail"]

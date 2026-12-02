@@ -24,6 +24,7 @@ vi.mock("@/api/tasks", () => ({
   getTask: vi.fn(),
   updateTask: vi.fn(),
   getTaskTransitions: vi.fn(),
+  getTaskAudit: vi.fn(),
   RECURRENCE_OPTIONS: [
     { value: "none", label: "Does not repeat" },
     { value: "yearly", label: "Yearly" },
@@ -50,6 +51,7 @@ const mockCreateTask = vi.mocked(tasksApi.createTask);
 const mockGetTask = vi.mocked(tasksApi.getTask);
 const mockUpdateTask = vi.mocked(tasksApi.updateTask);
 const mockTransitions = vi.mocked(tasksApi.getTaskTransitions);
+const mockGetTaskAudit = vi.mocked(tasksApi.getTaskAudit);
 const mockListUsers = vi.mocked(usersApi.listUsers);
 const mockListEvidence = vi.mocked(evidenceApi.listEvidence);
 const mockListDocuments = vi.mocked(documentsApi.listDocuments);
@@ -144,6 +146,7 @@ beforeEach(() => {
   mockListTasks.mockResolvedValue([task()]);
   mockGetTask.mockResolvedValue(task());
   mockTransitions.mockResolvedValue(["done", "in_progress"]);
+  mockGetTaskAudit.mockResolvedValue([]);
 });
 
 describe("TasksPage (Phase 21.1/21.4)", () => {

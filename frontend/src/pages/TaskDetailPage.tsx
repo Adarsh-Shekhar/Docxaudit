@@ -1,5 +1,6 @@
 /** Task detail (Phase 21.3): status transitions, editable fields (admin),
- * evidence placeholder (Phase 22), and audit placeholder (Phase 23).
+ * evidence attachments (Phase 22), and the change-history timeline
+ * (Phase 23).
  *
  * Members can be task owners and view everything, but mutations are
  * admin-only in v1 (FR-5.1 role decision, documented in backend/api/tasks.py).
@@ -21,6 +22,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { ErrorState } from "@/components/ErrorState";
 import { InlineSpinner } from "@/components/FullPageLoader";
+import { TaskAuditTimeline } from "@/components/TaskAuditTimeline";
 import { TaskEvidencePanel } from "@/components/TaskEvidencePanel";
 
 interface TaskEditFormProps {
@@ -180,6 +182,7 @@ export default function TaskDetailPage(): ReactNode {
   const syncTask = (updated: TaskResponse) => {
     queryClient.setQueryData(["task", taskId], updated);
     void queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    void queryClient.invalidateQueries({ queryKey: ["task-audit", taskId] });
   };
 
   const changeStatus = useMutation({
@@ -282,13 +285,7 @@ export default function TaskDetailPage(): ReactNode {
         <TaskEvidencePanel taskId={task.id} />
       </section>
 
-      <section className="rounded border border-dashed border-slate-300 p-4">
-        <h2 className="mb-1 text-sm font-semibold text-slate-800">Change history</h2>
-        <p className="text-xs text-slate-500">
-          Every change is already written to the audit log. The timeline view arrives in Phase
-          23.
-        </p>
-      </section>
+      <TaskAuditTimeline taskId={task.id} />
     </div>
   );
 }

@@ -26,6 +26,7 @@ from app.schemas.document import (
     DocumentTextResponse,
     ExtractionStatusResponse,
 )
+from app.services.audit import log_action
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -91,6 +92,20 @@ async def upload_document(
 
     db.add(doc)
     db.flush()
+    log_action(
+        db,
+        organization_id=user.organization_id,
+        actor_id=user.id,
+        entity_type="document",
+        entity_id=doc.id,
+        action="document.uploaded",
+        details={
+            "filename": doc.filename,
+            "mime_type": doc.mime_type,
+            "version": doc.version,
+            "replaces_document_id": str(replaces_document_id) if replaces_document_id else None,
+        },
+    )
     return DocumentResponse.model_validate(doc)
 
 
@@ -140,8 +155,6 @@ def delete_document(
     (Obligation.citation_page/offsets) but lose the FK via SET NULL on
     extracted_clause_id. Only admin or uploader may delete.
     """
-    from app.services.audit import log_action
-
     doc = _load_document_or_404(db, document_id, user)
     if not (user.role == UserRole.ADMIN or doc.uploaded_by == user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")

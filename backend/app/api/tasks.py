@@ -18,8 +18,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from app.core.deps import CurrentUser, DbSession, require_role
 from app.models.task import TaskStatus
 from app.models.user import UserRole
+from app.schemas.audit import TaskAuditEntry
 from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 from app.services import tasks as task_service
+from app.services.audit import list_task_audit
 from app.services.tasks import ALLOWED_STATUS_TRANSITIONS, TaskError, TaskRecord, is_overdue
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -123,3 +125,32 @@ def allowed_transitions(task_id: uuid.UUID, user: CurrentUser, db: DbSession) ->
     except TaskError as exc:
         raise _http_error(exc) from None
     return [s.value for s in sorted(ALLOWED_STATUS_TRANSITIONS[task.status], key=lambda s: s.value)]
+
+
+@router.get("/{task_id}/audit", response_model=list[TaskAuditEntry])
+def task_audit(
+    task_id: uuid.UUID,
+    user: CurrentUser,
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[TaskAuditEntry]:
+    """The task's change history: task mutations + evidence events (Phase 23)."""
+    try:
+        task_service.get_task(db, task_id, user.organization_id)
+    except TaskError as exc:
+        raise _http_error(exc) from None
+    return [
+        TaskAuditEntry(
+            id=record.entry.id,
+            actor_id=record.entry.actor_id,
+            actor_email=record.actor_email,
+            entity_type=record.entry.entity_type,
+            entity_id=record.entry.entity_id,
+            action=record.entry.action,
+            timestamp=record.entry.timestamp,
+            details=record.entry.details,
+        )
+        for record in list_task_audit(
+            db, organization_id=user.organization_id, task_id=task_id, limit=limit
+        )
+    ]

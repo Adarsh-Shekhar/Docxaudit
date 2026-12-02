@@ -196,6 +196,19 @@ export interface EvidenceContentResponse {
   content_base64: string;
 }
 
+// ── audit (Phase 23) ────────────────────────────────────────────────────────
+
+export interface TaskAuditEntry {
+  id: string;
+  actor_id: string;
+  actor_email: string;
+  entity_type: string;
+  entity_id: string;
+  action: string;
+  timestamp: string;
+  details: Record<string, unknown> | null;
+}
+
 // ── API errors ───────────────────────────────────────────────────────────────
 
 export interface ApiError {

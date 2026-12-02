@@ -2,6 +2,7 @@
 import { api } from "./client";
 import type {
   RecurrenceRule,
+  TaskAuditEntry,
   TaskCreateRequest,
   TaskResponse,
   TaskStatus,
@@ -50,6 +51,14 @@ export async function updateTask(
 /** Valid next statuses from the server's transition table (Phase 20.2). */
 export async function getTaskTransitions(taskId: string): Promise<TaskStatus[]> {
   const { data } = await api.get<TaskStatus[]>(`/tasks/${taskId}/transitions`);
+  return data;
+}
+
+/** Task change history: task mutations + evidence events (Phase 23). */
+export async function getTaskAudit(taskId: string, limit = 50): Promise<TaskAuditEntry[]> {
+  const { data } = await api.get<TaskAuditEntry[]>(`/tasks/${taskId}/audit`, {
+    params: { limit },
+  });
   return data;
 }
 

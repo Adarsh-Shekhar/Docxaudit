@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import DateTime, ForeignKey, String, func
@@ -39,6 +39,9 @@ class AuditLog(Base):
     entity_id: Mapped[uuid.UUID] = mapped_column(Uuid(), nullable=False)
     action: Mapped[str] = mapped_column(String(63), nullable=False)
     timestamp: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        server_default=func.now(),
+        nullable=False,
     )
     details: Mapped[dict[str, Any] | None] = mapped_column(JSONBPortable(), nullable=True)

@@ -189,6 +189,7 @@ AuditLog
 - `recurrence_rule` on `Task` uses a simple string convention (e.g., `"yearly"`, `"none"`) rather than a full RFC 5545 RRULE — sufficient for the recurrence patterns contracts actually need (see PRD.md, Open Questions).
 - `Task.organization_id` is stored directly (Phase 20) rather than derived through `obligation_id`: tasks can be standalone ("or standalone" in the Phase 20 plan), and org scoping must not depend on the source obligation. Tasks created from an obligation are validated to sit in the same organization as that obligation's document.
 - `EvidenceAttachment` stores `filename`/`mime_type`/`size_bytes` explicitly (Phase 22) instead of inferring them from the storage key, so listings and downloads stay consistent if the on-disk name is sanitized. Files live at `{org_id}/evidence/{task_id}/{attachment_id}/{filename}`. Uploads are allowlisted (PDF/DOCX/PNG/JPEG/text) and capped at 10 MB; any org member may upload, while deletion is restricted to the uploader or an admin.
+- `AuditLog.details` (JSONB) carries the change map for task updates (`{"changes": {"status": {"from", "to"}}}`) and `task_id` on evidence events. The per-task timeline matches those evidence rows through `details.task_id`, so a deleted attachment's upload/delete events remain visible.
 
 ---
 
@@ -202,7 +203,7 @@ AuditLog
 | **Documents** | `POST /documents` (upload) · `GET /documents` · `GET /documents/{id}` · `DELETE /documents/{id}` · `POST /documents/{id}/extract` (trigger pipeline) · `GET /documents/{id}/status` (poll extraction progress) |
 | **Clauses** | `GET /documents/{id}/clauses` · `PATCH /clauses/{id}` (accept/edit/reject) |
 | **Obligations** | `GET /obligations` · `GET /obligations/{id}` |
-| **Tasks** | `POST /tasks` · `GET /tasks` (filterable by status/owner/date/document) · `GET /tasks/{id}` · `PATCH /tasks/{id}` · `GET /tasks/{id}/transitions` |
+| **Tasks** | `POST /tasks` · `GET /tasks` (filterable by status/owner/date/document) · `GET /tasks/{id}` · `PATCH /tasks/{id}` · `GET /tasks/{id}/transitions` · `GET /tasks/{id}/audit` (change history) |
 | **Evidence** | `POST /tasks/{id}/evidence` (multipart) · `GET /tasks/{id}/evidence` · `GET /evidence/{id}` (base64 JSON) · `DELETE /evidence/{id}` |
 | **Calendar** | `GET /calendar?from=&to=` (tasks + obligations in range) |
 | **Notifications** | `GET /notifications` · `PATCH /notifications/{id}/read` · `PATCH /notifications/preferences` |

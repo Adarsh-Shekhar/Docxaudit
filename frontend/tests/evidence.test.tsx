@@ -13,6 +13,7 @@ import type { EvidenceResponse, TaskResponse } from "@/types/api";
 vi.mock("@/api/tasks", () => ({
   getTask: vi.fn(),
   getTaskTransitions: vi.fn(),
+  getTaskAudit: vi.fn(),
   updateTask: vi.fn(),
   listTasks: vi.fn(),
   createTask: vi.fn(),
@@ -35,6 +36,7 @@ vi.mock("@/hooks/useAuth", () => ({ useAuth: vi.fn() }));
 
 const mockGetTask = vi.mocked(tasksApi.getTask);
 const mockTransitions = vi.mocked(tasksApi.getTaskTransitions);
+const mockGetTaskAudit = vi.mocked(tasksApi.getTaskAudit);
 const mockListUsers = vi.mocked(usersApi.listUsers);
 const mockListEvidence = vi.mocked(evidenceApi.listEvidence);
 const mockUploadEvidence = vi.mocked(evidenceApi.uploadEvidence);
@@ -107,6 +109,7 @@ beforeEach(() => {
   mockUseAuth.mockReturnValue(authValue(ADMIN));
   mockGetTask.mockResolvedValue(task());
   mockTransitions.mockResolvedValue(["done", "in_progress"]);
+  mockGetTaskAudit.mockResolvedValue([]);
   mockListUsers.mockResolvedValue([ADMIN, MEMBER]);
   mockListEvidence.mockResolvedValue([evidence()]);
 });

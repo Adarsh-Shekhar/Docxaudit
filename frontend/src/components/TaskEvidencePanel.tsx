@@ -33,6 +33,7 @@ export function TaskEvidencePanel({ taskId }: { taskId: string }) {
       setFile(null);
       if (inputRef.current) inputRef.current.value = "";
       void queryClient.invalidateQueries({ queryKey: ["evidence", taskId] });
+      void queryClient.invalidateQueries({ queryKey: ["task-audit", taskId] });
     },
   });
 
@@ -40,6 +41,7 @@ export function TaskEvidencePanel({ taskId }: { taskId: string }) {
     mutationFn: (evidenceId: string) => deleteEvidence(evidenceId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["evidence", taskId] });
+      void queryClient.invalidateQueries({ queryKey: ["task-audit", taskId] });
     },
   });
 

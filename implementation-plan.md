@@ -721,16 +721,18 @@
 **Objective:** Make the per-task audit trail visible and queryable, and ensure all mutations across the app write to `AuditLog`.
 
 **Tasks:**
-- [ ] 23.1 Audit service: `log_action(org_id, actor_id, entity_type, entity_id, action, details)` helper used by all mutating endpoints.
-- [ ] 23.2 Backfill: ensure phases 13, 20, 22 (and 5) call the helper. Audit endpoints: `GET /tasks/{id}/audit` (or include in task detail response).
-- [ ] 23.3 Frontend: render audit timeline in task detail ("Rahul changed status to Done on 2026-...").
-- [ ] 23.4 Tests: audit entries present after mutations; scoped to org.
+- [x] 23.1 Audit service: `log_action(org_id, actor_id, entity_type, entity_id, action, details)` helper used by all mutating endpoints.
+- [x] 23.2 Backfill: ensure phases 13, 20, 22 (and 5) call the helper. Audit endpoints: `GET /tasks/{id}/audit` (or include in task detail response).
+- [x] 23.3 Frontend: render audit timeline in task detail ("Rahul changed status to Done on 2026-...").
+- [x] 23.4 Tests: audit entries present after mutations; scoped to org.
 
 **Deliverables:** Centralized audit logging + UI + tests.
 
 **Definition of Done:** Every task mutation produces an audit entry visible in the UI; tests pass.
 
 **Dependencies:** Phase 22.
+
+> **Status (2026-12-02):** Done — `services/audit.py` keeps the centralized `log_action` helper and adds `list_task_audit`, which unions task events with evidence events matched through `details.task_id` (so deletions stay in the history); `AuditLog.timestamp` now also uses a microsecond-precision client default for stable newest-first ordering. Backfill closed the one gap: document uploads now write `document.uploaded` (delete, clause decisions, user/role changes, tasks, and evidence already logged). New `GET /tasks/{id}/audit` (org-scoped, limit 1–200, default 50) returns `actor_email` + `details`. Frontend: `TaskAuditTimeline` replaces the placeholder and renders sentences ("changed status from Open to Done", "attached evidence …") with actor and local timestamp; status changes, edits, and evidence uploads/deletes invalidate the timeline. **4 new backend tests (103 total) and 4 new Vitest tests (42 frontend total);** ruff + mypy clean (46 files), tsc/eslint/build clean. **Live browser smoke:** seeded create → evidence upload → status change → due-date edit → evidence delete; timeline shows all 6 events newest-first, keeps the deleted file's events, and a live "Mark done" click immediately adds "changed status from In progress to Done" at the top.
 
 ---
 

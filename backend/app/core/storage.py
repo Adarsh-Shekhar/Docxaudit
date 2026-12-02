@@ -10,10 +10,20 @@ checks happen at the API layer, not here.
 """
 from __future__ import annotations
 
+import re
 import shutil
 import uuid
 from abc import ABC, abstractmethod
 from pathlib import Path
+
+_SAFE_FILENAME = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def sanitize_filename(name: str, *, fallback: str = "file") -> str:
+    """Strip path traversal and unsafe characters; keep a readable stem."""
+    base = name.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
+    safe = _SAFE_FILENAME.sub("_", base).strip("._")
+    return safe or fallback
 
 
 class StorageError(Exception):

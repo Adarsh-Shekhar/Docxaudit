@@ -697,18 +697,20 @@
 **Objective:** Allow attaching one or more files to a task as proof of completion, with org-scoped access and audit logging.
 
 **Tasks:**
-- [ ] 22.1 `POST /tasks/{id}/evidence` (multipart): validate file type/size; store via storage abstraction; create `EvidenceAttachment` row; audit log.
-- [ ] 22.2 `GET /tasks/{id}/evidence` list; `GET /evidence/{id}` download (access-checked via task→org).
-- [ ] 22.3 `DELETE /evidence/{id}` (uploader or admin).
-- [ ] 22.4 Frontend: evidence upload widget in task detail; list with download links; delete.
-- [ ] 22.5 Storage path convention: `{org_id}/evidence/{task_id}/{attachment_id}/{filename}`.
-- [ ] 22.6 Tests: upload/download/delete; cross-org access blocked; size/type limits enforced.
+- [x] 22.1 `POST /tasks/{id}/evidence` (multipart): validate file type/size; store via storage abstraction; create `EvidenceAttachment` row; audit log.
+- [x] 22.2 `GET /tasks/{id}/evidence` list; `GET /evidence/{id}` download (access-checked via task→org).
+- [x] 22.3 `DELETE /evidence/{id}` (uploader or admin).
+- [x] 22.4 Frontend: evidence upload widget in task detail; list with download links; delete.
+- [x] 22.5 Storage path convention: `{org_id}/evidence/{task_id}/{attachment_id}/{filename}`.
+- [x] 22.6 Tests: upload/download/delete; cross-org access blocked; size/type limits enforced.
 
 **Deliverables:** Evidence endpoints + UI + tests.
 
 **Definition of Done:** Evidence can be attached, listed, downloaded, and deleted per task; access-scoped and tested.
 
 **Dependencies:** Phase 21.
+
+> **Status (2026-12-02):** Done — `schemas/evidence.py` + `api/evidence.py` (`POST /tasks/{id}/evidence` multipart 201, `GET /tasks/{id}/evidence`, `GET /evidence/{id}` base64 JSON download, `DELETE /evidence/{id}`). Any org member may upload (the member write path in FR-5.1); list/download are org-scoped through the task; delete is uploader-or-admin. Validation: allowlist `.pdf/.docx/.png/.jpg/.jpeg/.txt` + matching MIME, 10 MB cap, empty-file rejection; `EvidenceAttachment` gained explicit `filename`/`mime_type`/`size_bytes` columns (migration `7c1d2e3f4a5b`, round-tripped on SQLite) so listings never need to parse the storage key. Storage path `{org_id}/evidence/{task_id}/{attachment_id}/{filename}` via the shared storage abstraction; filename sanitizing moved to `app/core/storage.py` (`sanitize_filename`, reused by documents). Upload and delete write `evidence.uploaded` / `evidence.deleted` audit rows. Frontend: `api/evidence.ts` + `components/TaskEvidencePanel.tsx` wired into the task detail (file picker, size/uploader/date, download, permission-aware delete); task `501` stubs removed. **4 new backend tests (99 total) and 4 new Vitest tests (38 frontend total);** ruff + mypy clean (45 files), tsc/eslint/build clean. **Live browser smoke:** upload via the real form (POST 201 multipart), list refresh, download (GET 200 → browser saved `audit_certificate.txt`), delete (204 → empty state), storage path and `task.created` / `evidence.uploaded` / `evidence.deleted` audit rows verified.
 
 ---
 

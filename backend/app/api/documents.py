@@ -7,7 +7,6 @@ NEVER logged (R-3). Filenames sanitized; storage paths server-controlled
 from __future__ import annotations
 
 import contextlib
-import re
 import uuid
 
 from fastapi import APIRouter, BackgroundTasks, File, HTTPException, UploadFile, status
@@ -15,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.deps import CurrentUser, DbSession
-from app.core.storage import StorageError, get_storage
+from app.core.storage import StorageError, get_storage, sanitize_filename
 from app.models.document import Document
 from app.models.user import UserRole
 from app.pipeline.graph import ACTIVE_EXTRACTION_STATUSES, run_extraction
@@ -30,19 +29,10 @@ from app.schemas.document import (
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
-_SAFE_FILENAME = re.compile(r"[^A-Za-z0-9._-]+")
-
-
-def _sanitize_filename(name: str) -> str:
-    """Strip path traversal and unsafe characters; keep a readable stem."""
-    base = name.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
-    safe = _SAFE_FILENAME.sub("_", base).strip("._")
-    return safe or "document"
-
 
 def _storage_key(org_id: uuid.UUID, document_id: uuid.UUID, version: int, filename: str) -> str:
     """`{org_id}/{document_id}/v{version}/{filename}` (Phase 7.5)."""
-    return f"{org_id}/{document_id}/v{version}/{_sanitize_filename(filename)}"
+    return f"{org_id}/{document_id}/v{version}/{filename}"
 
 
 def _load_document_or_404(
@@ -87,7 +77,7 @@ async def upload_document(
         id=uuid.uuid4(),  # explicit so the storage key can embed it pre-insert
         organization_id=user.organization_id,
         uploaded_by=user.id,
-        filename=_sanitize_filename(file.filename or "document"),
+        filename=sanitize_filename(file.filename or "document", fallback="document"),
         mime_type=file.content_type or "application/octet-stream",
         version=version,
         parent_document_id=replaces_document_id,

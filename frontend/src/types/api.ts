@@ -176,6 +176,26 @@ export interface TaskUpdateRequest {
   status?: TaskStatus;
 }
 
+// ── evidence (Phase 22) ──────────────────────────────────────────────────────
+
+export interface EvidenceResponse {
+  id: string;
+  task_id: string;
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  uploaded_by: string;
+  uploaded_by_email: string;
+  uploaded_at: string;
+}
+
+export interface EvidenceContentResponse {
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  content_base64: string;
+}
+
 // ── API errors ───────────────────────────────────────────────────────────────
 
 export interface ApiError {

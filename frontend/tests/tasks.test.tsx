@@ -11,6 +11,7 @@ import TaskDetailPage from "@/pages/TaskDetailPage";
 import ObligationsPage from "@/pages/ObligationsPage";
 import * as tasksApi from "@/api/tasks";
 import * as usersApi from "@/api/users";
+import * as evidenceApi from "@/api/evidence";
 import * as documentsApi from "@/api/documents";
 import * as obligationsApi from "@/api/obligations";
 import { useAuth } from "@/hooks/useAuth";
@@ -32,6 +33,14 @@ vi.mock("@/api/tasks", () => ({
 }));
 
 vi.mock("@/api/users", () => ({ listUsers: vi.fn() }));
+vi.mock("@/api/evidence", () => ({
+  listEvidence: vi.fn(),
+  uploadEvidence: vi.fn(),
+  deleteEvidence: vi.fn(),
+  downloadEvidence: vi.fn(),
+  saveEvidenceFile: vi.fn(),
+  formatBytes: (size: number) => `${size} B`,
+}));
 vi.mock("@/api/documents", () => ({ listDocuments: vi.fn() }));
 vi.mock("@/api/obligations", () => ({ listObligations: vi.fn(), getObligation: vi.fn() }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: vi.fn() }));
@@ -42,6 +51,7 @@ const mockGetTask = vi.mocked(tasksApi.getTask);
 const mockUpdateTask = vi.mocked(tasksApi.updateTask);
 const mockTransitions = vi.mocked(tasksApi.getTaskTransitions);
 const mockListUsers = vi.mocked(usersApi.listUsers);
+const mockListEvidence = vi.mocked(evidenceApi.listEvidence);
 const mockListDocuments = vi.mocked(documentsApi.listDocuments);
 const mockListObligations = vi.mocked(obligationsApi.listObligations);
 const mockUseAuth = vi.mocked(useAuth);
@@ -128,6 +138,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockUseAuth.mockReturnValue(authValue("admin"));
   mockListUsers.mockResolvedValue([ADMIN, MEMBER]);
+  mockListEvidence.mockResolvedValue([]);
   mockListDocuments.mockResolvedValue([]);
   mockListObligations.mockResolvedValue([obligation()]);
   mockListTasks.mockResolvedValue([task()]);
@@ -245,6 +256,6 @@ describe("TaskDetailPage (Phase 21.3)", () => {
     expect(screen.queryByTestId("transition-done")).not.toBeInTheDocument();
     expect(screen.queryByTestId("task-save")).not.toBeInTheDocument();
     expect(screen.getByText(/Only an admin can change task status/)).toBeInTheDocument();
-    expect(screen.getByText(/arrive in Phase 22/)).toBeInTheDocument();
+    expect(await screen.findByText("No evidence attached yet")).toBeInTheDocument();
   });
 });

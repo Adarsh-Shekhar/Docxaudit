@@ -46,6 +46,21 @@ class Settings(BaseSettings):
     # Candidate filter tuning (Phase 9.3 — accuracy lever, never hardcoded)
     filter_min_signals: int = Field(default=1, alias="FILTER_MIN_SIGNALS")
 
+    # Notifications (Phase 26): daily scan + lead-time defaults.
+    scheduler_enabled: bool = Field(default=True, alias="SCHEDULER_ENABLED")
+    notification_default_lead_time_days: int = Field(
+        default=7, alias="NOTIFICATION_DEFAULT_LEAD_TIME_DAYS"
+    )
+    notification_lead_days_by_type: dict[str, int] = Field(
+        default_factory=lambda: {
+            "renewal": 30,
+            "termination_notice": 30,
+            "payment_trigger": 14,
+            "evidence_compliance": 7,
+        },
+        alias="NOTIFICATION_LEAD_DAYS_BY_TYPE",
+    )
+
     def sqlalchemy_url(self) -> str:
         """Return a SQLAlchemy-engine-ready URL (Phase 0/1 decision: no Docker).
 

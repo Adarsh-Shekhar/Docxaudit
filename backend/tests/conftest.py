@@ -12,6 +12,7 @@ import uuid
 os.environ.setdefault("DATABASE_URL", f"sqlite:///./test_{uuid.uuid4().hex}.db")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-not-for-production")
 os.environ.setdefault("FRONTEND_ORIGIN", "http://localhost:5173")
+os.environ.setdefault("SCHEDULER_ENABLED", "false")
 
 import pytest
 from fastapi.testclient import TestClient

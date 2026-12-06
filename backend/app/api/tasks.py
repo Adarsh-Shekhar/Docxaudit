@@ -42,6 +42,7 @@ def _to_response(record: TaskRecord) -> TaskResponse:
         description=task.description,
         due_date=task.due_date,
         recurrence_rule=task.recurrence_rule or "none",
+        lead_time_days=task.lead_time_days,
         owner_id=task.owner_id,
         owner_email=record.owner_email,
         status=task.status.value,

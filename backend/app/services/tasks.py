@@ -141,6 +141,7 @@ def create_task(db: Session, *, actor: User, payload: TaskCreate) -> TaskRecord:
         description=description,
         due_date=payload.due_date,
         recurrence_rule=payload.recurrence_rule or "none",
+        lead_time_days=payload.lead_time_days,
         owner_id=payload.owner_id,
         status=TaskStatus.OPEN,
     )
@@ -160,6 +161,7 @@ def create_task(db: Session, *, actor: User, payload: TaskCreate) -> TaskRecord:
             "owner_id": str(task.owner_id),
             "due_date": task.due_date.isoformat() if task.due_date else None,
             "recurrence_rule": task.recurrence_rule,
+            "lead_time_days": task.lead_time_days,
         },
     )
     return _record(db, task)
@@ -203,7 +205,7 @@ def update_task(
             )
 
     field_changes: dict[str, dict[str, Any]] = {}
-    for field in ("title", "description", "due_date", "recurrence_rule", "owner_id"):
+    for field in ("title", "description", "due_date", "recurrence_rule", "lead_time_days", "owner_id"):
         if field not in provided:
             continue
         old = getattr(task, field)

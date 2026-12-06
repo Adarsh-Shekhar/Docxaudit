@@ -15,6 +15,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.deps import CurrentUser, DbSession, require_role
+from app.models.notification import NotificationChannel
 from app.models.user import UserRole
 from app.schemas.notification import (
     NotificationResponse,
@@ -70,6 +71,7 @@ def list_notifications(
     user: CurrentUser,
     db: DbSession,
     read: bool | None = None,
+    channel: NotificationChannel | None = None,
     include_snoozed: bool = False,
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
 ) -> list[NotificationResponse]:
@@ -78,6 +80,7 @@ def list_notifications(
         db,
         organization_id=user.organization_id,
         read=read,
+        channel=channel,
         include_snoozed=include_snoozed,
         limit=limit,
     )

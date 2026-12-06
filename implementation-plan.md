@@ -841,16 +841,18 @@
 **Objective:** UI for viewing, reading, snoozing, and dismissing notifications.
 
 **Tasks:**
-- [ ] 28.1 `components/NotificationBell.tsx`: unread count badge in app shell; dropdown with recent notifications.
-- [ ] 28.2 `pages/Notifications.tsx`: full list with filters (read/unread, channel); mark-as-read; dismiss; snooze (date picker).
-- [ ] 28.3 Polling: refetch unread count every 30s (or on focus).
-- [ ] 28.4 Tests: unread count updates; dismiss removes from default view; snooze hides until date.
+- [x] 28.1 `components/NotificationBell.tsx`: unread count badge in app shell; dropdown with recent notifications.
+- [x] 28.2 `pages/Notifications.tsx`: full list with filters (read/unread, channel); mark-as-read; dismiss; snooze (date picker).
+- [x] 28.3 Polling: refetch unread count every 30s (or on focus).
+- [x] 28.4 Tests: unread count updates; dismiss removes from default view; snooze hides until date.
 
 **Deliverables:** Notification center UI + tests.
 
 **Definition of Done — Beta:** Tasks visible on calendar; a test task due "tomorrow" triggers both an email and an in-app alert with the correct lead time; snooze/dismiss work without altering the due date.
 
 **Dependencies:** Phase 27, Phase 25.
+
+> **Status (2026-12-06):** Done — `components/NotificationBell.tsx` sits in the app-shell header, badges the unread count (capped at 99+), and shows the five most recent unread alerts in a dropdown with a `/notifications` link; its query polls every 30s and refetches on window focus (28.3). `pages/NotificationsPage.tsx` lists alerts with **read-state** and **channel** filters plus a "show snoozed" toggle, and each row can be marked read, snoozed until a date (date input, min tomorrow), or dismissed; all mutations invalidate the shared `["notifications"]` queries so both the list and the bell badge update. The backend list endpoint gained a `channel` filter to back the UI (verified in the Phase 26 test). Empty/loading/error states follow the existing patterns, and the app-shell disclaimer still wraps the page (R-1). **Live smoke:** seeded 3 tasks → 6 unread alerts (both channels), the header badge showed 6, marking one read moved the badge to 5, the email filter narrowed the list to 3, snoozing until Dec 15 hid the row until "Show snoozed" was enabled, and dismissing dropped the badge again; screenshot captured. **6 new frontend tests (53 total)** cover the badge/dropdown, zero-state, filter params, mark-read + badge clear, dismiss removal, and snooze-until; tsc, eslint, Vitest, and the production build are clean.
 
 ---
 

@@ -5,6 +5,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { NotificationBell } from "@/components/NotificationBell";
 import { useQueryClient } from "@tanstack/react-query";
 
 function DisclaimerBanner() {
@@ -58,7 +59,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </NavLink>
           </nav>
         </div>
-        <div className="relative">
+        <div className="flex items-center gap-1">
+          <NotificationBell />
+          <div className="relative">
           <button
             type="button"
             data-testid="user-menu-button"
@@ -85,6 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
           )}
+          </div>
         </div>
       </header>
       <main className="flex-1 px-4 py-6">{children}</main>

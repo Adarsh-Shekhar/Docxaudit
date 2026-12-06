@@ -24,6 +24,7 @@ from app.schemas.notification import (
     SnoozeRequest,
 )
 from app.services import notifications as notification_service
+from app.services.email import dispatch_pending_emails
 from app.services.notifications import (
     NotificationError,
     NotificationRecord,
@@ -101,11 +102,18 @@ def update_preferences(
 
 @router.post("/scan", response_model=ScanResponse, dependencies=_ADMIN_ONLY)
 def run_scan(user: CurrentUser, db: DbSession) -> ScanResponse:
-    """Scan the caller's organization now (demo/debug helper, idempotent)."""
+    """Scan the caller's organization now and dispatch due emails (idempotent)."""
     created = notification_service.scan_due_notifications(
         db, organization_id=user.organization_id
     )
-    return ScanResponse(created=len(created))
+    db.flush()
+    dispatched = dispatch_pending_emails(db)
+    return ScanResponse(
+        created=len(created),
+        emails_sent=dispatched.sent,
+        emails_failed=dispatched.failed,
+        emails_skipped=dispatched.skipped,
+    )
 
 
 @router.patch("/{notification_id}/read", response_model=NotificationResponse)

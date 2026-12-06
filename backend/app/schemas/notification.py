@@ -79,3 +79,6 @@ class ScanResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     created: int
+    emails_sent: int = 0
+    emails_failed: int = 0
+    emails_skipped: int = 0

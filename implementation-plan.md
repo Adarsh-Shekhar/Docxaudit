@@ -816,17 +816,19 @@
 **Objective:** Dispatch email alerts via Brevo/Resend free tier for due-soon/overdue tasks.
 
 **Tasks:**
-- [ ] 27.1 `services/email.py`: provider-agnostic email sender (Brevo API or SMTP or Resend API) selected via env; `send_email(to, subject, body)`; timeout + error handling; log only metadata (no contract text) (R-3).
-- [ ] 27.2 Email templates: plain-text + simple HTML; include disclaimer (R-1) and a link to the task in the app (no sensitive document text in the email body beyond task title).
-- [ ] 27.3 Wire into scheduler: when a notification row is created with channel=email, attempt dispatch; set `sent_at` on success; on failure, mark notification `failed` and retry next run (don't crash).
-- [ ] 27.4 Opt-out: respect user notification preferences (channel toggles).
-- [ ] 27.5 Tests: mock email provider; assert dispatch called with correct recipient/subject; failure path marks notification failed and doesn't crash.
+- [x] 27.1 `services/email.py`: provider-agnostic email sender (Brevo API or SMTP or Resend API) selected via env; `send_email(to, subject, body)`; timeout + error handling; log only metadata (no contract text) (R-3).
+- [x] 27.2 Email templates: plain-text + simple HTML; include disclaimer (R-1) and a link to the task in the app (no sensitive document text in the email body beyond task title).
+- [x] 27.3 Wire into scheduler: when a notification row is created with channel=email, attempt dispatch; set `sent_at` on success; on failure, mark notification `failed` and retry next run (don't crash).
+- [x] 27.4 Opt-out: respect user notification preferences (channel toggles).
+- [x] 27.5 Tests: mock email provider; assert dispatch called with correct recipient/subject; failure path marks notification failed and doesn't crash.
 
 **Deliverables:** Email dispatch service + templates + tests.
 
 **Definition of Done:** A task due within the lead window triggers an email (verified in a test inbox) and an in-app notification; failure is graceful.
 
 **Dependencies:** Phase 26.
+
+> **Status (2026-12-06):** Done — `services/email.py` exposes `send_email(...)` behind an `EmailProvider` protocol, with `EMAIL_PROVIDER` selecting **Resend** (HTTP API, bearer key, 10s timeout, metadata-only logging) or a **console** provider for keys-free local demos; invalid provider names and a missing `RESEND_API_KEY` raise typed configuration errors. `services/email_templates.py` renders plain-text + HTML reminders with the task title, due date, a `${FRONTEND_ORIGIN}/tasks/{id}` deep link, and the **"AI-assisted reading aid, not legal advice"** disclaimer (R-1); no document text is read, included, or logged (R-3). `dispatch_pending_emails` sends `scheduled`/`failed` email rows whose `scheduled_for` has passed, stamps `sent_at` + `sent` on success, marks `failed` on provider errors and retries next run without raising (27.3), and dismisses rows when the owner opted out after scheduling or the task is already done (27.4). Both the daily scheduler and admin `POST /notifications/scan` dispatch; the scan response now returns `created` + `emails_sent/failed/skipped`. `.env.example` documents `EMAIL_PROVIDER`, `EMAIL_TIMEOUT_SECONDS`. **10 new tests (126 total)** cover rendered content/escaping, Resend payload/error status, success, failure + retry, opt-out, completed tasks, and provider selection; ruff + mypy clean (55 files). **Live smoke (console provider):** first scan returned `created=2, emails_sent=1`, the email row became `sent` with `sent_at`, a re-scan sent nothing, and after opting out a new due task produced only an in-app row.
 
 **Risks/Notes:** Free email tiers may land in spam — verify sender domain and test before demo (pre-demo checklist). Never include full contract text in emails (R-3).
 

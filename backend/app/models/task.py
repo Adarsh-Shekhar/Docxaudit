@@ -11,7 +11,7 @@ import uuid
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Date, DateTime, Enum, ForeignKey, String, func
+from sqlalchemy import Date, DateTime, Enum, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import Uuid
 
@@ -40,6 +40,9 @@ class Task(Base):
 
     # Simple recurrence for v1 (TRD §4): "none" | "yearly" | "monthly" | "quarterly"
     recurrence_rule: Mapped[str | None] = mapped_column(String(31), nullable=True, default="none")
+
+    # Alert lead time override (Phase 26.2): task → obligation type → user → global.
+    lead_time_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     owner_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True

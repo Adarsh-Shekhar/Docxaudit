@@ -167,7 +167,7 @@ Obligation                      -- created only on human acceptance
 
 Task
  ├── id, organization_id (FK), obligation_id (FK, nullable), title, description, due_date,
- │   recurrence_rule (nullable), owner_id (FK → User),
+ │   recurrence_rule (nullable), lead_time_days (nullable), owner_id (FK → User),
  │   status (open|in_progress|done), created_at, updated_at
 
 EvidenceAttachment
@@ -176,7 +176,8 @@ EvidenceAttachment
 
 Notification
  ├── id, task_id (FK), channel (email|in_app), lead_time_days,
- │   scheduled_for, sent_at (nullable), status
+ │   scheduled_for, sent_at (nullable), status, read_at (nullable),
+ │   snoozed_until (nullable), dismissed
 
 AuditLog
  ├── id, organization_id (FK), actor_id (FK → User), entity_type,
@@ -190,6 +191,7 @@ AuditLog
 - `Task.organization_id` is stored directly (Phase 20) rather than derived through `obligation_id`: tasks can be standalone ("or standalone" in the Phase 20 plan), and org scoping must not depend on the source obligation. Tasks created from an obligation are validated to sit in the same organization as that obligation's document.
 - `EvidenceAttachment` stores `filename`/`mime_type`/`size_bytes` explicitly (Phase 22) instead of inferring them from the storage key, so listings and downloads stay consistent if the on-disk name is sanitized. Files live at `{org_id}/evidence/{task_id}/{attachment_id}/{filename}`. Uploads are allowlisted (PDF/DOCX/PNG/JPEG/text) and capped at 10 MB; any org member may upload, while deletion is restricted to the uploader or an admin.
 - `AuditLog.details` (JSONB) carries the change map for task updates (`{"changes": {"status": {"from", "to"}}}`) and `task_id` on evidence events. The per-task timeline matches those evidence rows through `details.task_id`, so a deleted attachment's upload/delete events remain visible.
+- Notifications (Phase 26) are created by a daily scan once `due_date - lead_time_days` arrives. Lead time resolves **task override → obligation-type default → user preference → global default**; the type map lives in settings, not code. The unique key `(task_id, channel, lead_time_days, scheduled_for)` makes re-runs idempotent, while a changed lead time intentionally opens a new alert window. In-app rows are marked `sent` on creation; email rows stay `scheduled` until Phase 27 dispatches them. Snoozing hides a row until a chosen day and dismissing sets `status=dismissed`; neither touches the task due date (FR-4.5).
 
 ---
 
@@ -206,7 +208,7 @@ AuditLog
 | **Tasks** | `POST /tasks` · `GET /tasks` (filterable by status/owner/date/document) · `GET /tasks/{id}` · `PATCH /tasks/{id}` · `GET /tasks/{id}/transitions` · `GET /tasks/{id}/audit` (change history) |
 | **Evidence** | `POST /tasks/{id}/evidence` (multipart) · `GET /tasks/{id}/evidence` · `GET /evidence/{id}` (base64 JSON) · `DELETE /evidence/{id}` |
 | **Calendar** | `GET /calendar?from=&to=` (tasks due in range, inclusive, max 90 days) |
-| **Notifications** | `GET /notifications` · `PATCH /notifications/{id}/read` · `PATCH /notifications/preferences` |
+| **Notifications** | `GET /notifications` (unread first, read filter) · `PATCH /notifications/{id}/read` · `POST /notifications/{id}/dismiss` · `POST /notifications/{id}/snooze` · `GET`/`PATCH /notifications/preferences` · `POST /notifications/scan` (admin manual trigger) |
 
 All endpoints (except `/auth/*`) require a valid JWT and are scoped to the caller's `organization_id` server-side — never trust an org ID passed from the client.
 

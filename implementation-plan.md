@@ -787,21 +787,23 @@
 **Objective:** APScheduler job checks upcoming due dates and creates notification records with configurable lead times; in-app notification center endpoints.
 
 **Tasks:**
-- [ ] 26.1 APScheduler setup in FastAPI lifespan: a cron job (e.g., daily at 08:00 UTC) that iterates tasks, computes alert dates based on lead time, and creates `Notification` rows (channel=email + in_app) if not already scheduled (idempotent).
-- [ ] 26.2 Lead time config: per task (`lead_time_days` nullable) or per obligation type (default in settings). Resolution order: task override → type default → global default.
-- [ ] 26.3 `api/notifications.py`:
+- [x] 26.1 APScheduler setup in FastAPI lifespan: a cron job (e.g., daily at 08:00 UTC) that iterates tasks, computes alert dates based on lead time, and creates `Notification` rows (channel=email + in_app) if not already scheduled (idempotent).
+- [x] 26.2 Lead time config: per task (`lead_time_days` nullable) or per obligation type (default in settings). Resolution order: task override → type default → global default.
+- [x] 26.3 `api/notifications.py`:
   - `GET /notifications` (user's org, unread first; filter read/unread).
   - `PATCH /notifications/{id}/read`.
   - `PATCH /notifications/preferences` (user's default lead times / channels).
-- [ ] 26.4 Snooze/dismiss: add `snoozed_until` and `dismissed` fields (migration) — dismissing sets status `dismissed` without changing the task due date (FR-4.5).
-- [ ] 26.5 Idempotency: scheduler must not create duplicate notifications for the same task+lead_time; use a unique constraint or existence check.
-- [ ] 26.6 Tests: scheduler creates notifications for a task due within lead window; re-run is idempotent; read/dismiss/snooze work; org scoping.
+- [x] 26.4 Snooze/dismiss: add `snoozed_until` and `dismissed` fields (migration) — dismissing sets status `dismissed` without changing the task due date (FR-4.5).
+- [x] 26.5 Idempotency: scheduler must not create duplicate notifications for the same task+lead_time; use a unique constraint or existence check.
+- [x] 26.6 Tests: scheduler creates notifications for a task due within lead window; re-run is idempotent; read/dismiss/snooze work; org scoping.
 
 **Deliverables:** Scheduler + notification endpoints + tests.
 
 **Definition of Done:** A task due within the lead window produces notification rows; endpoints work; idempotent; tested.
 
 **Dependencies:** Phase 20.
+
+> **Status (2026-12-06):** Done — `services/scheduler.py` starts an APScheduler 3.11 `BackgroundScheduler` in the FastAPI lifespan (daily **08:00 UTC**, `coalesce`, `max_instances=1`, 1-hour misfire grace) and shuts it down cleanly; `SCHEDULER_ENABLED=false` opts out (tests set it). `services/notifications.py` scans open, dated tasks and creates one row per channel once `due_date - lead_time_days` arrives: **in-app** rows are marked `sent` immediately, **email** rows stay `scheduled` for Phase 27. Lead-time resolution is **task override → obligation-type default → user preference → global default**; per-task `lead_time_days` was added to the task schema/API (1–365, nullable, PATCH-clearable), the type map is env JSON (`NOTIFICATION_LEAD_DAYS_BY_TYPE`), and the global default is 7. Endpoints: `GET /notifications` (org-scoped, unread first, `read` filter, snoozed hidden unless `include_snoozed`), `PATCH /{id}/read`, `POST /{id}/dismiss`, `POST /{id}/snooze` (`days` **or** `until`; dismissed → 409), `GET`/`PATCH /notifications/preferences`, plus admin-only `POST /notifications/scan` for demos. **Idempotency:** existence check plus unique `(task_id, channel, lead_time_days, scheduled_for)` (migration `b3e8f1a2c4d5`, round-tripped up/down on SQLite). Read/snooze/dismiss are per-user UI state and not audited; preference changes write `notification.preferences_updated`. **8 new backend tests (116 total);** ruff + mypy clean (53 files). **Live smoke:** first scan created 4 rows (2 due tasks × 2 channels), an immediate re-scan created 0, a 45-day task stayed quiet, read/snooze filtering behaved, email-off + lead 3 produced in-app-only rows, the audit feed showed the preference change, and `lead_time_days=2` was honoured.
 
 **Risks/Notes:** In-process scheduler shares the Render instance; on Render free tier the instance sleeps — scheduled jobs won't run while asleep. Document: for reliable alerting in prod, either keep instance awake (Oracle VM stretch) or accept that alerts fire on next wake. For the demo, trigger the job manually or shorten the schedule. This is a documented limitation (C-5), not a bug.
 

@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, Enum, ForeignKey
+from sqlalchemy import DateTime, Enum, ForeignKey, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import Uuid
 
@@ -26,6 +26,15 @@ class NotificationStatus(StrEnum):
 
 class Notification(Base):
     __tablename__ = "notifications"
+    __table_args__ = (
+        UniqueConstraint(
+            "task_id",
+            "channel",
+            "lead_time_days",
+            "scheduled_for",
+            name="uq_notifications_task_channel_scheduled",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
     task_id: Mapped[uuid.UUID] = mapped_column(
@@ -48,5 +57,11 @@ class Notification(Base):
         default=NotificationStatus.SCHEDULED,
     )
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Snooze/dismiss (Phase 26.4): dismissing never changes the task due date.
+    snoozed_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    dismissed: Mapped[bool] = mapped_column(nullable=False, default=False, server_default=false())
 
     task = relationship("Task")

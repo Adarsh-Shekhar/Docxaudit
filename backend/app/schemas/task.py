@@ -24,6 +24,7 @@ class TaskCreate(BaseModel):
     description: str | None = None
     due_date: date | None = None
     recurrence_rule: RecurrenceRule | None = None
+    lead_time_days: int | None = Field(default=None, ge=1, le=365)
     owner_id: uuid.UUID
 
 
@@ -40,6 +41,7 @@ class TaskUpdate(BaseModel):
     description: str | None = None
     due_date: date | None = None
     recurrence_rule: RecurrenceRule | None = None
+    lead_time_days: int | None = Field(default=None, ge=1, le=365)
     owner_id: uuid.UUID | None = None
     status: Literal["open", "in_progress", "done"] | None = None
 
@@ -57,6 +59,7 @@ class TaskResponse(BaseModel):
     description: str
     due_date: date | None
     recurrence_rule: str
+    lead_time_days: int | None
     owner_id: uuid.UUID
     owner_email: str
     status: str

@@ -19,15 +19,24 @@ _scheduler: BackgroundScheduler | None = None
 
 
 def run_scan_once() -> int:
-    """Open a session, run the scan, commit, and return the row count."""
+    """Open a session, run the scan + email dispatch, commit, return created rows."""
     from app.core.db import get_session_factory
+    from app.services.email import dispatch_pending_emails
     from app.services.notifications import scan_due_notifications
 
     session = get_session_factory()()
     try:
         created = scan_due_notifications(session)
+        session.flush()
+        dispatched = dispatch_pending_emails(session)
         session.commit()
-        logger.info("notification scan created %d row(s)", len(created))
+        logger.info(
+            "notification scan created %d row(s); email sent=%d failed=%d skipped=%d",
+            len(created),
+            dispatched.sent,
+            dispatched.failed,
+            dispatched.skipped,
+        )
         return len(created)
     except Exception:
         session.rollback()

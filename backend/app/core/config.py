@@ -36,8 +36,10 @@ class Settings(BaseSettings):
     gemini_model: str = Field(default="gemini-flash-latest", alias="GEMINI_MODEL")
 
     # Email (Resend; used from Phase 27 onward)
+    email_provider: str = Field(default="resend", alias="EMAIL_PROVIDER")
     resend_api_key: str = Field(default="", alias="RESEND_API_KEY")
     email_from: str = Field(default="onboarding@resend.dev", alias="EMAIL_FROM")
+    email_timeout_seconds: int = Field(default=10, alias="EMAIL_TIMEOUT_SECONDS")
 
     # Storage / web
     storage_path: str = Field(default="./uploads", alias="STORAGE_PATH")

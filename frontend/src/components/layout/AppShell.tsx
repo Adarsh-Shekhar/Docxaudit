@@ -53,6 +53,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <NavLink to="/tasks" className={navLinkClass}>
               Tasks
             </NavLink>
+            <NavLink to="/calendar" className={navLinkClass}>
+              Calendar
+            </NavLink>
           </nav>
         </div>
         <div className="relative">

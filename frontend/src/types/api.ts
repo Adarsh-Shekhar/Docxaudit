@@ -209,6 +209,20 @@ export interface TaskAuditEntry {
   details: Record<string, unknown> | null;
 }
 
+// ── calendar (Phase 24/25) ──────────────────────────────────────────────────
+
+export interface CalendarEventResponse {
+  id: string;
+  title: string;
+  due_date: string;
+  status: TaskStatus;
+  owner_id: string;
+  owner_email: string;
+  obligation_type: string | null;
+  document_id: string | null;
+  document_filename: string | null;
+}
+
 // ── API errors ───────────────────────────────────────────────────────────────
 
 export interface ApiError {

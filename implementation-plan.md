@@ -764,17 +764,19 @@
 **Objective:** Render tasks on a month/week calendar.
 
 **Tasks:**
-- [ ] 25.1 `pages/Calendar.tsx` using `react-big-calendar`: month and week views; events from `/calendar` via TanStack Query (refetch on range change).
-- [ ] 25.2 Event click → task detail; color-code by status/type.
-- [ ] 25.3 "This week" / "overdue" digest view (FR-4.4): a panel listing overdue tasks and tasks due within 7 days, with quick actions.
-- [ ] 25.4 Loading/error/empty states.
-- [ ] 25.5 Tests: calendar renders events; view switching; digest shows overdue.
+- [x] 25.1 `pages/Calendar.tsx` using `react-big-calendar`: month and week views; events from `/calendar` via TanStack Query (refetch on range change).
+- [x] 25.2 Event click → task detail; color-code by status/type.
+- [x] 25.3 "This week" / "overdue" digest view (FR-4.4): a panel listing overdue tasks and tasks due within 7 days, with quick actions.
+- [x] 25.4 Loading/error/empty states.
+- [x] 25.5 Tests: calendar renders events; view switching; digest shows overdue.
 
 **Deliverables:** Calendar UI + digest + tests.
 
 **Definition of Done:** Tasks visible on month/week calendar; overdue digest works; tested.
 
 **Dependencies:** Phase 24, Phase 21.
+
+> **Status (2026-12-02):** Done — `pages/CalendarPage.tsx` + `api/calendar.ts` + `CalendarEventResponse`, plus a `/calendar` route and nav link. `react-big-calendar` with a date-fns v4 localizer; **month and week** views. The calendar is **controlled** (`view`/`date` in React state with `onView`/`onNavigate`) so the fetched range is always derived from what is rendered — the initial `onRangeChange` approach silently reset RBC's internal view when the parent re-rendered, and was replaced. Events are tasks, colour-coded by status (open/in_progress/done), titled `task · status · owner`; clicking one navigates to `/tasks/{id}`. The "This week" digest reuses `GET /tasks` and lists **overdue** plus **not-done tasks due within the next 7 days** with `Open` quick links (FR-4.4). Loading, error-with-retry, and range-empty states included. **5 new Vitest tests (47 frontend total);** tsc/eslint/build clean. **Live browser smoke:** December month view rendered the three seeded tasks (done/open/in_progress) with the digest showing 1 overdue and 1 due within 7 days; Week switched to Nov 29–Dec 5 (2 events), Next advanced to Dec 6–12 (empty), Month returned; event click opened the task detail (status "In progress"). Screenshot captured.
 
 ---
 

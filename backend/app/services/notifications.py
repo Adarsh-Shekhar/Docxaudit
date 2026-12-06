@@ -167,6 +167,7 @@ def list_notifications(
     *,
     organization_id: uuid.UUID,
     read: bool | None = None,
+    channel: NotificationChannel | None = None,
     include_snoozed: bool = False,
     limit: int = 100,
 ) -> list[NotificationRecord]:
@@ -180,6 +181,8 @@ def list_notifications(
             Notification.dismissed.is_(False),
         )
     )
+    if channel is not None:
+        stmt = stmt.where(Notification.channel == channel)
     if read is True:
         stmt = stmt.where(Notification.read_at.is_not(None))
     elif read is False:

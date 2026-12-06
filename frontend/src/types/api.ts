@@ -223,6 +223,51 @@ export interface CalendarEventResponse {
   document_filename: string | null;
 }
 
+// ── notifications (Phase 28) ─────────────────────────────────────────────────
+
+export type NotificationChannel = "email" | "in_app";
+export type NotificationStatus = "scheduled" | "sent" | "failed" | "dismissed";
+
+export interface NotificationResponse {
+  id: string;
+  task_id: string;
+  task_title: string;
+  channel: NotificationChannel;
+  lead_time_days: number | null;
+  scheduled_for: string;
+  sent_at: string | null;
+  status: NotificationStatus;
+  read_at: string | null;
+  snoozed_until: string | null;
+  dismissed: boolean;
+}
+
+export interface NotificationPreferences {
+  lead_time_days: number | null;
+  email_enabled: boolean;
+  in_app_enabled: boolean;
+}
+
+export interface NotificationPreferencesUpdate {
+  lead_time_days?: number | null;
+  email_enabled?: boolean;
+  in_app_enabled?: boolean;
+}
+
+export interface SnoozeRequest {
+  /** Snooze for N days from now (send exactly one of `days`/`until`). */
+  days?: number;
+  /** Inclusive calendar day (YYYY-MM-DD). */
+  until?: string;
+}
+
+export interface NotificationScanResponse {
+  created: number;
+  emails_sent: number;
+  emails_failed: number;
+  emails_skipped: number;
+}
+
 // ── API errors ───────────────────────────────────────────────────────────────
 
 export interface ApiError {

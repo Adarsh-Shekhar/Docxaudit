@@ -203,6 +203,20 @@ def test_read_snooze_and_dismiss(
     in_app = next(item for item in items if item["channel"] == "in_app")
     email = next(item for item in items if item["channel"] == "email")
 
+    # Phase 28: the notification centre filters by channel.
+    assert [
+        item["channel"]
+        for item in client.get(
+            "/notifications", headers=_auth(notify_setup["admin"]), params={"channel": "in_app"}
+        ).json()
+    ] == ["in_app"]
+    assert [
+        item["channel"]
+        for item in client.get(
+            "/notifications", headers=_auth(notify_setup["admin"]), params={"channel": "email"}
+        ).json()
+    ] == ["email"]
+
     read = client.patch(
         f"/notifications/{in_app['id']}/read", headers=_auth(notify_setup["admin"])
     )

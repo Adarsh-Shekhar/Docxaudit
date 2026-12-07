@@ -34,3 +34,23 @@ export function formatDueDate(dueDate: string | null): string {
   const parts = dueDate.split("-");
   return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).toLocaleDateString();
 }
+
+function isoDate(year: number, month: number, day: number): string {
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/** Next occurrence preview (Phase 29.3), mirroring the server clamp rules. */
+export function nextOccurrenceDate(
+  dueDate: string | null,
+  rule: RecurrenceRule,
+): string | null {
+  if (!dueDate || rule === "none") return null;
+  const [year, month, day] = dueDate.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const months = rule === "yearly" ? 12 : rule === "quarterly" ? 3 : 1;
+  const index = year * 12 + (month - 1) + months;
+  const nextYear = Math.floor(index / 12);
+  const nextMonth = (index % 12) + 1;
+  const lastDay = new Date(nextYear, nextMonth, 0).getDate();
+  return isoDate(nextYear, nextMonth, Math.min(day, lastDay));
+}

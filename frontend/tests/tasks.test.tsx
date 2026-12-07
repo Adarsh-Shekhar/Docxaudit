@@ -15,7 +15,7 @@ import * as evidenceApi from "@/api/evidence";
 import * as documentsApi from "@/api/documents";
 import * as obligationsApi from "@/api/obligations";
 import { useAuth } from "@/hooks/useAuth";
-import { formatDueDate } from "@/lib/tasks";
+import { formatDueDate, nextOccurrenceDate } from "@/lib/tasks";
 import type { ObligationResponse, TaskResponse } from "@/types/api";
 
 vi.mock("@/api/tasks", () => ({
@@ -159,7 +159,9 @@ describe("TasksPage (Phase 21.1/21.4)", () => {
     expect(row.getByText("member@example.com")).toBeInTheDocument();
     expect(row.getByText("Open")).toBeInTheDocument();
     expect(row.getByText(formatDueDate("2026-12-20"))).toBeInTheDocument();
-    expect(row.getByText("Repeats yearly")).toBeInTheDocument();
+    const recurrence = row.getByTestId("task-recurrence-t1");
+    expect(recurrence).toHaveTextContent(/Repeats yearly · next/);
+    expect(recurrence).toHaveTextContent(/2027/);
     expect(screen.getByTestId("task-source-t1")).toHaveAttribute("href", "/documents/doc-1");
 
     expect(mockListTasks).toHaveBeenCalledWith({});
@@ -260,5 +262,19 @@ describe("TaskDetailPage (Phase 21.3)", () => {
     expect(screen.queryByTestId("task-save")).not.toBeInTheDocument();
     expect(screen.getByText(/Only an admin can change task status/)).toBeInTheDocument();
     expect(await screen.findByText("No evidence attached yet")).toBeInTheDocument();
+  });
+});
+
+describe("nextOccurrenceDate (Phase 29.3)", () => {
+  it("advances by rule and clamps calendar dates", () => {
+    expect(nextOccurrenceDate("2026-06-15", "yearly")).toBe("2027-06-15");
+    expect(nextOccurrenceDate("2024-02-29", "yearly")).toBe("2025-02-28");
+    expect(nextOccurrenceDate("2026-01-31", "monthly")).toBe("2026-02-28");
+    expect(nextOccurrenceDate("2026-11-30", "quarterly")).toBe("2027-02-28");
+  });
+
+  it("returns null when the task does not repeat or has no due date", () => {
+    expect(nextOccurrenceDate("2026-06-15", "none")).toBeNull();
+    expect(nextOccurrenceDate(null, "yearly")).toBeNull();
   });
 });

@@ -11,7 +11,7 @@ import uuid
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Date, DateTime, Enum, ForeignKey, Integer, String, func
+from sqlalchemy import Date, DateTime, Enum, ForeignKey, Integer, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import Uuid
 
@@ -26,6 +26,10 @@ class TaskStatus(StrEnum):
 
 class Task(Base):
     __tablename__ = "tasks"
+    __table_args__ = (
+        # One auto-generated successor per completed occurrence (Phase 29.2).
+        UniqueConstraint("recurrence_parent_id", name="uq_tasks_recurrence_parent"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
     organization_id: Mapped[uuid.UUID] = mapped_column(
@@ -40,6 +44,13 @@ class Task(Base):
 
     # Simple recurrence for v1 (TRD §4): "none" | "yearly" | "monthly" | "quarterly"
     recurrence_rule: Mapped[str | None] = mapped_column(String(31), nullable=True, default="none")
+
+    # Phase 29: the occurrence this task was auto-generated from (self-FK).
+    recurrence_parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(),
+        ForeignKey("tasks.id", ondelete="SET NULL", name="fk_tasks_recurrence_parent"),
+        nullable=True,
+    )
 
     # Alert lead time override (Phase 26.2): task → obligation type → user → global.
     lead_time_days: Mapped[int | None] = mapped_column(Integer, nullable=True)

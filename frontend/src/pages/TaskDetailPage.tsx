@@ -17,6 +17,7 @@ import {
   TASK_STATUS_BADGE_CLASS,
   TASK_STATUS_LABEL,
   formatDueDate,
+  nextOccurrenceDate,
   transitionLabel,
 } from "@/lib/tasks";
 import { useAuth } from "@/hooks/useAuth";
@@ -226,6 +227,9 @@ export default function TaskDetailPage(): ReactNode {
         <p className="mt-1 text-xs text-slate-500">
           Owner {task.owner_email} · {formatDueDate(task.due_date)} ·{" "}
           {RECURRENCE_LABEL[task.recurrence_rule]}
+          {task.recurrence_rule !== "none" && task.due_date && (
+            <> · next {formatDueDate(nextOccurrenceDate(task.due_date, task.recurrence_rule))}</>
+          )}
           {task.document_id && (
             <>
               {" · "}

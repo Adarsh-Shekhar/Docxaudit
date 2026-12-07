@@ -60,6 +60,19 @@ export function describeAuditEntry(entry: TaskAuditEntry): string {
     return `removed evidence “${evidenceFilename(entry.details)}”`;
   }
 
+  if (entry.action === "task.recurred") {
+    // The row lives on the successor's timeline (Phase 29.3).
+    const due = entry.details?.due_date;
+    if (typeof due === "string") {
+      const [year, month, day] = due.split("-").map(Number);
+      if (year && month && day) {
+        const rendered = new Date(year, month - 1, day).toLocaleDateString();
+        return `completed the previous occurrence and auto-created this one, due ${rendered}`;
+      }
+    }
+    return "completed the previous occurrence and auto-created this one";
+  }
+
   return entry.action.replace(/[._]/g, " ");
 }
 

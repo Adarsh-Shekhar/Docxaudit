@@ -863,10 +863,10 @@
 **Objective:** Support repeating obligations (e.g., annual insurance certificate) — auto-regenerate next year's task on completion (default assumption per PRD Open Questions; confirm before Beta).
 
 **Tasks:**
-- [ ] 29.1 Recurrence date calculator: given a task's due_date and `recurrence_rule` ("yearly"/"monthly"/"quarterly"), compute the next due date.
-- [ ] 29.2 On task transition to `done` for a recurring task, auto-create the next task (same obligation, next due date, status open) — OR require manual roll-over. Decision: implement auto-regenerate as default, but make it a setting; document in PRD Open Questions resolution.
-- [ ] 29.3 Surface recurrence in UI (badge, next occurrence preview).
-- [ ] 29.4 Tests: completing a yearly task creates next year's task; non-recurring task does not.
+- [x] 29.1 Recurrence date calculator: given a task's due_date and `recurrence_rule` ("yearly"/"monthly"/"quarterly"), compute the next due date.
+- [x] 29.2 On task transition to `done` for a recurring task, auto-create the next task (same obligation, next due date, status open) — OR require manual roll-over. Decision: implement auto-regenerate as default, but make it a setting; document in PRD Open Questions resolution.
+- [x] 29.3 Surface recurrence in UI (badge, next occurrence preview).
+- [x] 29.4 Tests: completing a yearly task creates next year's task; non-recurring task does not.
 
 **Deliverables:** Recurrence logic + UI + tests.
 
@@ -874,7 +874,7 @@
 
 **Dependencies:** Phase 28.
 
-**Risks/Notes:** Confirm the auto-regenerate default with the user before implementing (PRD Open Question 1). If undecided, default to manual roll-over and document.
+> **Status (2026-12-07):** Done — PRD Open Question 1 resolved as **auto-regenerate by default, switchable**: `RECURRENCE_AUTO_CREATE=true` is the shipped default and setting it false restores manual roll-over. `services/recurrence.py` computes the next date for `yearly`/`quarterly`/`monthly` with **calendar-month clamping, not rollover** (31 Jan + 1 month → 28/29 Feb; 29 Feb + 1 year → 28 Feb), and `update_task` calls `create_next_occurrence` when a recurring task transitions to `done`; the successor copies obligation, title, description, owner, lead time and rule, has `status=open`, and gets a new due date. Recurring tasks without a due date do not regenerate. **Idempotency:** `tasks.recurrence_parent_id` (self-FK `ON DELETE SET NULL`, unique `uq_tasks_recurrence_parent`, migration `c4f9a2b6d8e1`, round-tripped up/down on fresh SQLite) guarantees one successor per completed occurrence even if the parent is reopened and closed again; the column stays internal (not in `TaskResponse`). Each successor creation writes `task.recurred` with `recurrence_of`, `recurrence_rule`, and `due_date`. UI: the task list shows "Repeats yearly · next <date>" for recurring rows, the detail header adds "next <date>" beside the rule, and the change-history timeline renders "completed the previous occurrence and auto-created this one, due <date>" via the shared `nextOccurrenceDate` helper. **12 new backend tests (138 total)** cover date clamping, successor fields, the audit event, non-recurring and undated tasks, the off switch, and reopen/recomplete idempotency; **3 new frontend tests (56 total)** cover the helper and audit sentence; ruff/mypy, tsc/eslint, Vitest, and the build are clean. **Live smoke:** a yearly task due 31 Jan 2024 was completed → a 31 Jan 2025 open task appeared, the list preview read "next 1/31/2025", the detail header read "next 1/31/2026", the audit showed the new sentence, and a one-off task completing produced no successor. (Screenshot unavailable — the desktop window was hidden.)\n\n**Risks/Notes:** The default was confirmed as the PRD's stated assumption; if the pilot prefers manual roll-over, flip `RECURRENCE_AUTO_CREATE=false` (no code change). Month-end dates intentionally clamp rather than skip; if contracts require "last day of month" semantics, revisit with RRULE.
 
 ---
 

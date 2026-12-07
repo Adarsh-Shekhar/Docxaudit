@@ -5,13 +5,17 @@ import json
 
 import pytest
 
+from app.pipeline.cite import verify_quote
 from app.pipeline.extract import (
+    DeterministicKeywordProvider,
     ExtractionFailedError,
     ExtractionResult,
     MockProvider,
+    _get_provider,
     _strip_fences,
     extract_clause,
 )
+from app.pipeline.parse import Chunk
 
 _VALID_JSON = {
     "obligation_type": "renewal",
@@ -119,4 +123,24 @@ def test_prompt_is_rendered_from_versioned_template() -> None:
 def test_strip_fences() -> None:
     assert _strip_fences('```json\n{"a": 1}\n```') == '{"a": 1}'
     assert _strip_fences('{"a": 1}') == '{"a": 1}'
+
+
+def test_deterministic_keyword_provider_is_schema_valid_and_citation_safe() -> None:
+    """`LLM_PROVIDER=mock` backs key-free E2E runs; it must never invent quotes."""
+    provider = DeterministicKeywordProvider()
+    cases = {
+        "1. Term and Renewal. This Agreement renews automatically unless notice is given.": "renewal",
+        "2. Termination for Convenience. Either party may terminate on ninety (90) days' notice.": "termination_notice",
+        "3. Payment. Client shall pay the invoice within thirty (30) days.": "payment_trigger",
+        "4. Insurance. Vendor shall maintain a certificate of insurance, renewed annually.": "evidence_compliance",
+        "5. Governing Law. This Agreement is governed by the laws of Delaware.": "other",
+    }
+    for text, expected in cases.items():
+        chunk = Chunk(text=text, page_number=1, char_start=0, char_end=len(text))
+        result = extract_clause(text, provider=provider)
+        assert result.obligation_type == expected
+        assert verify_quote(chunk, result.source_quote).verified is True
+
+    assert isinstance(_get_provider("mock"), DeterministicKeywordProvider)
+
 

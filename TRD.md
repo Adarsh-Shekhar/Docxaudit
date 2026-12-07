@@ -75,6 +75,7 @@ Every row below is $0 to start. "Primary" is the default recommendation; "Altern
 | LLM inference | **Groq — Llama 3.3 70B** (or current-best Groq-hosted open model) | Already in your working stack. No credit card required to start; free tier is fast (custom inference hardware) with per-model rate limits (roughly 30 requests/minute, with daily and token-per-minute caps that vary by model). More than sufficient for clause-level extraction calls on a filtered candidate set. **Check `console.groq.com` for the current model lineup before building** — Groq periodically retires/adds models. |
 | Fallback LLM | **Google Gemini API (Flash / Flash-Lite)** free tier | As of April 2026, Gemini's free tier covers **Flash and Flash-Lite only** (Pro is trial-only). Useful as a second provider if Groq's daily cap is hit during heavy testing. |
 | Local/offline/privacy option | **Ollama** running Llama 3.1 8B or similar, on your own machine | $0 forever, no rate limits, keeps contract text off any third-party API entirely — the strongest option if you're extracting from genuinely sensitive documents (see `rules.md`, R-3, on data handling) |
+| Test provider (dev only) | `LLM_PROVIDER=mock` — deterministic keyword rules | Key-free and offline; used by the Playwright E2E suite so the full flow runs without Groq/Gemini. It copies its quote verbatim from the clause (citation verification passes) and is **not** used in production or as an accuracy measure. |
 | Evaluation / accuracy testing | **DuckDB** | Already in your toolkit — a good fit for locally querying a labeled test set of extracted clauses (precision/recall scoring against ground truth) without standing up infrastructure for what is fundamentally a one-off analysis task |
 
 ### 2.4 Database & Storage
@@ -256,7 +257,7 @@ GitHub repo
 | Backend unit/integration | **pytest** + `httpx` (async test client) | Cover extraction pipeline steps independently of the LLM call (mock the LLM response) so tests are fast and don't burn API quota |
 | Extraction accuracy | **DuckDB** + a hand-labeled test set of clauses | `backend/eval` runs the real parse → filter → extract → citation path over 8 synthetic contracts (72 labeled obligations, 40 negatives), computes type-aware recall/precision/FPR, and stores per-clause results in DuckDB. Command: `PYTHONPATH=backend .\\.venv\\Scripts\\python.exe -m eval.run_eval --provider groq`. Without a key, `--provider simulated` is an explicitly-labeled harness self-test, not a measurement. Report: `docs/accuracy-report.md` |
 | Frontend unit | **Vitest** + React Testing Library | Free, fast, Vite-native |
-| End-to-end | **Playwright** (free, open source) | Script the full upload → verify → task → alert flow at least once before each milestone demo |
+| End-to-end | **Playwright** (free, open source) | One ordered suite (`frontend/e2e/contract-flow.spec.ts`) runs register → extract → review → task → evidence → calendar → notification → audit against a throwaway SQLite backend on port 8010 (`LLM_PROVIDER=mock`, no API key) and Vite on 5180. Run locally with `cd frontend && npm run e2e`; see `docs/e2e.md`. Not wired into CI by default (32.5 optional). |
 
 ---
 

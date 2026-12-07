@@ -19,6 +19,7 @@ import ClauseList from "@/components/ClauseList";
 import ReviewCompletePanel from "@/components/ReviewCompletePanel";
 import DocumentViewer from "@/components/DocumentViewer";
 import TextViewer from "@/components/TextViewer";
+import { TYPE_LABEL } from "@/lib/clauses";
 
 interface DecideArgs {
   clauseId: string;
@@ -127,6 +128,18 @@ export default function DocumentReviewPage(): ReactNode {
         the highlighted source text before accepting.
       </p>
 
+      {/* Screen-reader announcement for the selected clause (Phase 33.4):
+          highlights move visually; this live region says what is selected. */}
+      <p className="sr-only" aria-live="polite" data-testid="clause-announcement">
+        {selectedClause
+          ? `Selected clause: ${TYPE_LABEL[selectedClause.obligation_type] ?? selectedClause.obligation_type}, ${
+              selectedClause.page_number !== null
+                ? `page ${selectedClause.page_number}`
+                : "text location"
+            }. ${selectedClause.plain_language_text}`
+          : ""}
+      </p>
+
       {decide.isError && (
         <p
           role="alert"
@@ -146,7 +159,12 @@ export default function DocumentReviewPage(): ReactNode {
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[380px_1fr]">
-        <aside className="flex max-h-[75vh] flex-col gap-2 overflow-auto pr-1">
+        <aside
+          role="region"
+          aria-label="Clause review list, scrollable"
+          tabIndex={0}
+          className="flex max-h-[75vh] flex-col gap-2 overflow-auto pr-1"
+        >
           {clauseList.length === 0 ? (
             <EmptyState
               title="No clauses extracted yet"

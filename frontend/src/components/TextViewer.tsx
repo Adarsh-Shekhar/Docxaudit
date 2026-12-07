@@ -48,15 +48,30 @@ export default function TextViewer({
   const segments = buildSegments(text, clauses);
 
   return (
-    <div data-testid="text-viewer" className="max-h-[70vh] overflow-auto rounded border border-slate-200 bg-white p-6">
+    <div
+      role="region"
+      aria-label="Document text, scrollable"
+      tabIndex={0}
+      data-testid="text-viewer"
+      className="max-h-[70vh] overflow-auto rounded border border-slate-200 bg-white p-6"
+    >
       <pre className="whitespace-pre-wrap font-serif text-sm leading-relaxed text-slate-800">
         {segments.map((segment, index) =>
           segment.clause ? (
             <mark
               key={index}
+              role="button"
+              tabIndex={0}
+              aria-label={`Select clause: ${segment.clause.plain_language_text.slice(0, 60)}`}
               data-testid={`text-highlight-${segment.clause.id}`}
               data-selected={selectedClause?.id === segment.clause.id}
               onClick={() => onSelectClause(segment.clause!)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onSelectClause(segment.clause!);
+                }
+              }}
               className={`cursor-pointer rounded-sm px-0.5 transition-colors ${
                 selectedClause?.id === segment.clause.id
                   ? "bg-amber-300"

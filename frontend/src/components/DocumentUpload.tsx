@@ -62,6 +62,15 @@ export function DocumentUpload({ onUploaded, onError }: DocumentUploadProps): Re
     <div>
       <div
         data-testid="drop-zone"
+        role="button"
+        tabIndex={0}
+        aria-label="Choose a contract file to upload (PDF or DOCX)"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);

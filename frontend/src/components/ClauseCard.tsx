@@ -105,8 +105,22 @@ export default function ClauseCard({
             {STATUS_LABEL[clause.status]}
           </span>
         )}
-        <span className="ml-auto text-xs text-slate-500">
-          {clause.page_number !== null ? `p. ${clause.page_number}` : "§ text"}
+        <span className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onSelect();
+            }}
+            aria-pressed={selected}
+            data-testid={`select-${clause.id}`}
+            className="text-xs font-medium text-slate-600 underline hover:text-slate-900"
+          >
+            Show source
+          </button>
+          <span className="text-xs text-slate-500">
+            {clause.page_number !== null ? `p. ${clause.page_number}` : "§ text"}
+          </span>
         </span>
       </div>
 

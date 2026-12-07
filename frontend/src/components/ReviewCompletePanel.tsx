@@ -48,7 +48,7 @@ export default function ReviewCompletePanel({
                 {TYPE_LABEL[clause.obligation_type] ?? clause.obligation_type}
               </span>
               <span className="text-slate-700">{clause.plain_language_text}</span>
-              <span className="ml-2 text-slate-400">({STATUS_LABEL[clause.status]})</span>
+              <span className="ml-2 text-slate-500">({STATUS_LABEL[clause.status]})</span>
             </li>
           ))}
         </ul>

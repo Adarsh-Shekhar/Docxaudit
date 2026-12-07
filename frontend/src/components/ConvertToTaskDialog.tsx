@@ -54,7 +54,12 @@ export function ConvertToTaskDialog({ obligation, onClose }: ConvertToTaskDialog
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+      }}
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -81,6 +86,7 @@ export function ConvertToTaskDialog({ obligation, onClose }: ConvertToTaskDialog
               maxLength={255}
               onChange={(e) => setTitle(e.target.value)}
               required
+              autoFocus
               className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
             />
           </div>

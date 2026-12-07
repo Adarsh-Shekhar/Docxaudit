@@ -80,6 +80,11 @@ def list_tasks(
     limit: Annotated[int, Query(ge=1, le=_MAX_LIMIT)] = 200,
 ) -> list[TaskResponse]:
     """The org's tasks, filterable by status, owner, due range, source document."""
+    if due_from is not None and due_to is not None and due_from > due_to:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="due_from must be on or before due_to",
+        )
     try:
         records = task_service.list_tasks(
             db,

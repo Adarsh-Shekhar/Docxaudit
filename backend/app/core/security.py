@@ -52,11 +52,11 @@ def create_access_token(*, subject: str, org_id: uuid.UUID, role: str) -> str:
     )
 
 
-def create_refresh_token(*, subject: str) -> str:
-    """Longer-lived refresh token (rotation handled by the auth router)."""
+def create_refresh_token(*, subject: str, version: int = 0) -> str:
+    """Longer-lived refresh token carrying the rotation counter (Phase 30.3)."""
     return _create_token(
         subject=str(subject),
-        extra={"jti": uuid.uuid4().hex},
+        extra={"jti": uuid.uuid4().hex, "rv": version},
         expires_delta=timedelta(days=_settings.refresh_token_expire_days),
         token_type="refresh",
     )

@@ -213,6 +213,8 @@ AuditLog
 
 All endpoints (except `/auth/*`) require a valid JWT and are scoped to the caller's `organization_id` server-side — never trust an org ID passed from the client.
 
+**Error contract (Phase 30):** every failure returns JSON `{"detail": <string|object>, "code": <stable string>}`. Codes: `bad_request`, `unauthorized`, `forbidden`, `not_found`, `method_not_allowed`, `conflict`, `payload_too_large`, `unsupported_media_type`, `validation_error`, `rate_limited`, `internal_error`, `service_unavailable`. Validation failures add an `errors` array of `{loc, msg, type}` and never echo submitted values. Auth throttling returns 429 with `Retry-After`; `/health` returns `{"status", "database"}` and 503 when the DB is unreachable. Refresh responses include a rotated `refresh_token`, and replaying a retired token returns 401.
+
 ---
 
 ## 6. Non-Functional Requirements
@@ -220,9 +222,9 @@ All endpoints (except `/auth/*`) require a valid JWT and are scoped to the calle
 | Category | Requirement |
 |---|---|
 | **Performance** | Extraction of a typical 10–20 page contract completes in well under 60 seconds end-to-end at Groq's free-tier speed; the UI must remain responsive during processing (async job + status polling, not a blocking request) |
-| **Security** | Passwords hashed with bcrypt; JWTs short-lived with refresh; all document/evidence storage access-checked against the requester's organization; no organization can read another's data |
+| **Security** | Passwords hashed with bcrypt (cost 12); JWTs short-lived with rotating refresh tokens; all document/evidence storage access-checked against the requester's organization; no organization can read another's data. Auth endpoints are rate limited per client IP + route (in-memory, single process); every non-auth route requires `get_current_user` (asserted by a route-audit test). |
 | **Privacy** | Contract text sent to a third-party LLM API (Groq/Gemini) is a real privacy consideration for legal documents — see `rules.md` R-3 for handling rules, and the Ollama local-model option in Section 2.3 if a document is too sensitive to send externally |
-| **Reliability** | If the primary LLM provider errors or rate-limits, the pipeline should fail a single document gracefully (mark it "extraction failed, retry") rather than crash the whole request queue |
+| **Reliability** | If the primary LLM provider errors or rate-limits, the pipeline should fail a single document gracefully (mark it "extraction failed, retry") rather than crash the whole request queue. Email failures mark the notification `failed` and retry on the next scan. `/health` reports DB reachability (503 when down). |
 | **Scalability** | Explicitly out of scope for v1 — see `constraint.md`. Free-tier infrastructure is not sized for production multi-tenant load, and that's an accepted trade-off, not an oversight |
 | **Accessibility** | Basic WCAG AA hygiene: sufficient color contrast, keyboard-navigable verification UI, alt text on icons |
 

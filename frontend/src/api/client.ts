@@ -49,8 +49,14 @@ async function tryRefresh(): Promise<string | null> {
   if (!refresh) return null;
   try {
     const resp = await axios.post(`${API_BASE_URL}/auth/refresh`, { refresh_token: refresh });
-    const { access_token, refresh_token } = resp.data as { access_token: string; refresh_token: string };
-    tokenStorage.set(access_token, refresh_token);
+    const { access_token, refresh_token } = resp.data as {
+      access_token?: string;
+      refresh_token?: string;
+    };
+    if (!access_token) return null;
+    // Rotation is server-side (Phase 30.3); fall back to the current refresh
+    // token only if an older backend did not return a replacement.
+    tokenStorage.set(access_token, refresh_token ?? refresh);
     return access_token;
   } catch {
     return null;

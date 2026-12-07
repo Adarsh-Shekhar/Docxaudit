@@ -1,19 +1,22 @@
-﻿"""Auth endpoints (Phase 4.2).
+﻿"""Auth endpoints (Phase 4.2; hardened in Phase 30).
 
-Org id in JWTs is derived ONLY server-side (Phase 4.6). Rate limiting on
-auth is a Phase 36.7 stretch; v1 relies on bcrypt cost + short lockout is
-out of scope (plan Â§4.8 â€” acceptable per C-7).
+Org id in JWTs is derived ONLY server-side (Phase 4.6). Auth endpoints are
+rate limited in-memory per client IP (Phase 30.4) and refresh tokens rotate
+through `users.refresh_token_version` so a used token cannot be replayed
+(Phase 30.3). v1 still relies on bcrypt cost; account lockout remains a
+stretch goal (plan §4.8 — acceptable per C-7).
 """
 from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.deps import DbSession
+from app.core.rate_limit import rate_limit
 from app.core.security import (
     InvalidTokenError,
     create_access_token,
@@ -40,11 +43,17 @@ class RefreshTokenResponse(BaseModel):
     model_config = {"extra": "forbid"}
 
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"
     expires_in: int
 
 
-@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("register"))],
+)
 def register(payload: RegisterRequest, db: DbSession) -> TokenResponse:
     """Create Organization + first User (role admin), issue tokens (4.2)."""
     existing = db.scalar(select(User).where(User.email == payload.email.lower()))
@@ -66,7 +75,7 @@ def register(payload: RegisterRequest, db: DbSession) -> TokenResponse:
 
     settings = get_settings()
     access = create_access_token(subject=str(user.id), org_id=user.organization_id, role=user.role.value)
-    refresh = create_refresh_token(subject=str(user.id))
+    refresh = create_refresh_token(subject=str(user.id), version=user.refresh_token_version)
     return TokenResponse(
         access_token=access,
         refresh_token=refresh,
@@ -74,7 +83,11 @@ def register(payload: RegisterRequest, db: DbSession) -> TokenResponse:
     )
 
 
-@router.post("/login", response_model=LoginResponse)
+@router.post(
+    "/login",
+    response_model=LoginResponse,
+    dependencies=[Depends(rate_limit("login"))],
+)
 def login(payload: LoginRequest, db: DbSession) -> LoginResponse:
     """Verify credentials, issue access + refresh JWTs (4.2)."""
     user = db.scalar(select(User).where(User.email == payload.email.lower()))
@@ -84,7 +97,7 @@ def login(payload: LoginRequest, db: DbSession) -> LoginResponse:
 
     settings = get_settings()
     access = create_access_token(subject=str(user.id), org_id=user.organization_id, role=user.role.value)
-    refresh = create_refresh_token(subject=str(user.id))
+    refresh = create_refresh_token(subject=str(user.id), version=user.refresh_token_version)
     return LoginResponse(
         access_token=access,
         refresh_token=refresh,
@@ -93,9 +106,13 @@ def login(payload: LoginRequest, db: DbSession) -> LoginResponse:
     )
 
 
-@router.post("/refresh", response_model=RefreshTokenResponse)
+@router.post(
+    "/refresh",
+    response_model=RefreshTokenResponse,
+    dependencies=[Depends(rate_limit("refresh"))],
+)
 def refresh(payload: RefreshRequest, db: DbSession) -> RefreshTokenResponse:
-    """Validate refresh token; issue new access token (4.2)."""
+    """Validate + rotate the refresh token; issue a new access/refresh pair."""
     try:
         claims = decode_token(payload.refresh_token, expected_type="refresh")
     except InvalidTokenError:
@@ -108,10 +125,21 @@ def refresh(payload: RefreshRequest, db: DbSession) -> RefreshTokenResponse:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token"
         )
+    # Rotation check: a token from before the last refresh is retired.
+    if int(claims.get("rv", -1)) != user.refresh_token_version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token"
+        )
+
+    user.refresh_token_version += 1
+    db.flush()
+
     settings = get_settings()
     access = create_access_token(subject=str(user.id), org_id=user.organization_id, role=user.role.value)
+    rotated = create_refresh_token(subject=str(user.id), version=user.refresh_token_version)
     return RefreshTokenResponse(
         access_token=access,
+        refresh_token=rotated,
         token_type="bearer",
         expires_in=settings.access_token_expire_minutes * 60,
     )

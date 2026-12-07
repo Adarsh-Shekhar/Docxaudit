@@ -51,6 +51,11 @@ class Settings(BaseSettings):
     # Recurrence (Phase 29): auto-create the next occurrence on completion.
     recurrence_auto_create: bool = Field(default=True, alias="RECURRENCE_AUTO_CREATE")
 
+    # Hardening (Phase 30): in-memory auth throttle (per client IP + route).
+    # Set AUTH_RATE_LIMIT_PER_MINUTE=0 to disable (local tooling only).
+    auth_rate_limit_per_minute: int = Field(default=10, alias="AUTH_RATE_LIMIT_PER_MINUTE")
+    auth_rate_limit_window_seconds: int = Field(default=60, alias="AUTH_RATE_LIMIT_WINDOW_SECONDS")
+
     # Notifications (Phase 26): daily scan + lead-time defaults.
     scheduler_enabled: bool = Field(default=True, alias="SCHEDULER_ENABLED")
     notification_default_lead_time_days: int = Field(

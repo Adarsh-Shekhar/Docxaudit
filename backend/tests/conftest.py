@@ -13,6 +13,9 @@ os.environ.setdefault("DATABASE_URL", f"sqlite:///./test_{uuid.uuid4().hex}.db")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-not-for-production")
 os.environ.setdefault("FRONTEND_ORIGIN", "http://localhost:5173")
 os.environ.setdefault("SCHEDULER_ENABLED", "false")
+# Phase 30.4: keep the in-memory throttle out of the way for functional tests;
+# the dedicated hardening test lowers it explicitly.
+os.environ.setdefault("AUTH_RATE_LIMIT_PER_MINUTE", "10000")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -22,6 +25,16 @@ from sqlalchemy.pool import StaticPool
 
 from app.main import create_app
 from app.models import Base
+
+
+@pytest.fixture(autouse=True)
+def _reset_auth_rate_limits():
+    """Keep the in-memory throttle isolated between tests (Phase 30.4)."""
+    from app.core.rate_limit import reset_rate_limits
+
+    reset_rate_limits()
+    yield
+    reset_rate_limits()
 
 
 @pytest.fixture(name="db_engine")

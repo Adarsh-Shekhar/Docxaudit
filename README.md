@@ -40,7 +40,7 @@ Docxaudit turns legal contracts into plain-language, source-cited obligations. U
 All Python work runs inside a project-local `.venv` (already created at the repo root):
 
 ```powershell
-# Activate
+# Activate (from the repo root)
 .\.venv\Scripts\Activate.ps1
 
 # Install deps
@@ -49,9 +49,12 @@ pip install -r backend/requirements.txt
 # spaCy model (used by the candidate filter)
 python -m spacy download en_core_web_sm
 
-# Run
-uvicorn app.main:app --reload
+# Run from the repo root so the root .env is found; PYTHONPATH exposes backend/app
+$env:PYTHONPATH = "backend"
+python -m uvicorn app.main:app --reload
 ```
+
+The API serves on `http://localhost:8000`; the frontend defaults to that URL.
 
 ### Configuration
 

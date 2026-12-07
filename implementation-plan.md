@@ -101,7 +101,7 @@
 - [x] 0.2 Confirm Python 3.11+ is installed (`python --version`) → found Python 3.14.2 (`D:\python\python.exe`).
 - [x] 0.2a Create a project-local virtual environment at the repo root: `python -m venv .venv` (see Section 1.0). Do NOT use a global interpreter or conda env. → created; venv Python = 3.14.2.
 - [x] 0.2b Activate `.venv` and upgrade pip: `python -m pip install --upgrade pip`. → pip 26.3 installed.
-- [ ] 0.3 Confirm Node.js LTS (18+) and npm/pnpm are installed.
+- [x] 0.3 Confirm Node.js LTS (18+) and npm/pnpm are installed. → Node 22 / npm 11 in use; frontend CI pins Node 22.
 - [x] 0.4 (partially done) Git confirmed installed and configured (user: `Adarsh_Shekhar`, email: `adarshshekhar161@gmail.com`). **Remaining:** create the GitHub repository (private or public per institutional policy, C-8) and add it as `origin`.
 - [x] 0.5 DB provider decided: **Neon** (the default). Used for both local dev (no Docker) and prod. Documented in TRD §2.6 decision note.
 - [ ] 0.6 Email provider decided: **Resend** (documented in TRD §2.6). **Remaining:** create the Resend account, verify a sender address, store API key in a password manager (never in repo).
@@ -135,9 +135,9 @@
 - [x] 1.2 Write `.gitignore` covering: `.env`, `*.pyc`, `__pycache__/`, `node_modules/`, `dist/`, `.venv/`, `*.db`, uploads/, test fixtures with real contracts. → done 2026-11-03 (`.venv/` is mandatory — never commit the virtual environment.)
 - [x] 1.3 Write `.env.example` → done 2026-11-03. Constants: `DATABASE_URL`, JWT vars, `LLM_PROVIDER` + `GROQ_API_KEY`/`GROQ_MODEL`, `GEMINI_API_KEY` (optional fallback), **`RESEND_API_KEY`/`EMAIL_FROM` (Resend chosen — replaces SMTP_* per 0.6 decision)**, `STORAGE_PATH`, `FRONTEND_ORIGIN`.
 - [x] 1.4 Backend `requirements.txt` → done 2026-11-03 with version ranges; uses **`psycopg[binary]` (psycopg3)** instead of psycopg2-binary (better Python 3.14 support) and adds `pydantic-settings`, `resend`, `apscheduler`. Exact pins to be frozen from the venv (1.4a).
-- [ ] 1.4a All backend dependencies are installed **only** into `.venv` (never globally): `.\.venv\Scripts\pip install -r backend/requirements.txt`. Commit the lock/pin file so CI recreates the same environment.
+- [x] 1.4a All backend dependencies are installed **only** into `.venv` (never globally): `.\.venv\Scripts\pip install -r backend/requirements.txt`. Commit the lock/pin file so CI recreates the same environment. → installed in the project `.venv`; `backend/requirements.txt` pins the load-bearing versions (`bcrypt==4.0.1`, psycopg3, etc.).
 - [x] 1.5 Frontend `package.json` → done 2026-11-03 (scripts + deps; npm resolved current versions, expected in package-lock.json after install).
-- [ ] 1.6 ~~`docker-compose.yml`~~ → **Removed (2026-11-03):** no Docker in v1; local dev uses the Neon dev database directly (0.1 decision). A `.env` `DATABASE_URL` pointing at Neon is all that's needed. (If containers are ever wanted, add docker-compose as a phase 36 stretch.)
+- [x] 1.6 ~~`docker-compose.yml`~~ → **Removed (2026-11-03):** no Docker in v1; local dev uses the Neon dev database directly (0.1 decision). A `.env` `DATABASE_URL` pointing at Neon is all that's needed. (If containers are ever wanted, add docker-compose as a phase 36 stretch.)
 - [x] 1.7 GitHub Actions `ci.yml` → written 2026-11-03 (backend job: venv + pip + ruff + mypy + pytest; frontend job: npm ci + tsc + vitest). **Verified green 2026-11-17** after push to GitHub (1.9) — suites now gate the build.
 - [x] 1.8 Write a minimal `README.md` → done 2026-11-03 (project summary, .venv setup, .env vars, docs links).
 - [x] 1.9 Initial commit + push; confirm CI runs (even if empty tests pass). *(done 2026-11-17: pushed to `github.com/Adarsh-Shekhar/Docxaudit` `main`; workflow tightened to enforce the real suites — pytest 82 + vitest 17, no more `continue-on-error` — and ran **green**)*

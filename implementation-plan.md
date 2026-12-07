@@ -998,19 +998,23 @@
 **Objective:** Ensure all five project docs reflect what was actually built, not just what was planned.
 
 **Tasks:**
-- [ ] 34.1 Update `PRD.md`: fill in Open Questions resolutions; record actual accuracy numbers (Phase 31); note any scope changes.
-- [ ] 34.2 Update `TRD.md`: confirm stack choices match implementation; update model lineup note; document any deviations (e.g., bbox field, DOCX page-number approximation).
-- [ ] 34.3 Update `constraint.md`: note any limit actually hit and how it was handled.
-- [ ] 34.4 Update `rules.md`: only if a rule genuinely changed (should be rare); otherwise confirm compliance.
-- [ ] 34.5 Update `blueprint.md`: mark phases complete; update status tracking; record actual dates.
-- [ ] 34.6 Update this implementation plan: mark completed phases; note deviations.
-- [ ] 34.7 Update `README.md`: final run instructions, env vars, demo steps.
+- [x] 34.1 Update `PRD.md`: fill in Open Questions resolutions; record actual accuracy numbers (Phase 31); note any scope changes.
+- [x] 34.2 Update `TRD.md`: confirm stack choices match implementation; update model lineup note; document any deviations (e.g., bbox field, DOCX page-number approximation).
+- [x] 34.3 Update `constraint.md`: note any limit actually hit and how it was handled.
+- [x] 34.4 Update `rules.md`: only if a rule genuinely changed (should be rare); otherwise confirm compliance.
+- [x] 34.5 Update `blueprint.md`: mark phases complete; update status tracking; record actual dates.
+- [x] 34.6 Update this implementation plan: mark completed phases; note deviations.
+- [x] 34.7 Update `README.md`: final run instructions, env vars, demo steps.
 
 **Deliverables:** All docs current.
 
 **Definition of Done:** A reader can understand the built system from the docs alone; no drift between docs and code.
 
 **Dependencies:** Phase 33.
+
+> **Status (2026-12-07):** Done. `PRD.md` open questions are resolved (recurrence auto-create, OCR out of scope, synthetic-only testing) and a §13 build-notes section records scope as implemented; §8 carries the filter-stage/simulated numbers and explicitly marks live LLM accuracy as pending a key. `TRD.md` gained a "Documented implementation deviations" note (bbox, DOCX `page_number=None`, string recurrence rules, separate `Task.organization_id`, test-only mock/console providers) and the accessibility row now matches `docs/accessibility.md`. `constraint.md` gained a "Limits actually hit" section: no quota was exceeded; missing keys/accounts are recorded as blockers, and Docker was deliberately not used. `rules.md` was **not** changed — no rule genuinely changed; compliance confirmed (docs updated in the same change, phased status tracking maintained, no secrets/real contracts committed, R-1/R-2/R-3 preserved). `blueprint.md` now marks Phases 1–4 complete, records the 2026-11-03 baseline and 2026-12-07 milestones, and tracks Phase 34/35 status. `README.md` documents optional env switches and the demo flow. `implementation-plan.md` Phase 33/34 checkboxes are current.
+
+> **Risks/Notes:** The only remaining documentation debt is the live accuracy paragraph in `PRD.md` §8 and `blueprint.md` (deliberately left as "pending" rather than fabricating numbers) plus deployment specifics once Render/Vercel/Neon exist. Those are Phase 35 items, not drift.
 
 ---
 

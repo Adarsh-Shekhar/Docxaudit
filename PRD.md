@@ -175,5 +175,18 @@ See `blueprint.md` for the detailed, phased build plan. At the product level:
 ## 12. Open Questions
 
 - Should recurring obligations (e.g., "annual insurance certificate") auto-regenerate next year's task on completion, or require a manual roll-over? *(Resolved 2026-12-07: auto-regenerate is the default — `RECURRENCE_AUTO_CREATE=true`; set it false to require manual roll-over.)*
-- Is OCR for scanned/image-based contracts in scope for this capstone cycle, or a documented stretch goal? *(Currently treated as out of scope — see `constraint.md`.)*
-- What is the actual organization/pilot this will be tested against, if any, versus a synthetic test-contract set?
+- Is OCR for scanned/image-based contracts in scope for this capstone cycle, or a documented stretch goal? *(Resolved 2026-12-07: out of scope for v1 and documented as stretch item 36.1 — see `constraint.md` C-7. PDFs without a text layer fail with a clear error rather than being silently mis-parsed.)*
+- What is the actual organization/pilot this will be tested against, if any, versus a synthetic test-contract set? *(Resolved 2026-12-07: no external pilot. Testing/demo uses the synthetic contracts in `backend/eval/dataset.py` and `frontend/e2e/fixtures/synthetic_contract.pdf`; no real third-party agreement is uploaded, per C-6/C-8.)*
+
+---
+
+## 13. Build Notes (scope as implemented)
+
+Recorded during the Phase 34 documentation sync. These are confirmations or scope refinements, not new requirements:
+
+- **No real customer pilot.** All development, evaluation, and demo data is synthetic or clearly public-domain, as decided above.
+- **API-only inference is final.** The Ollama local-model option was considered and deliberately not used; production and development both call hosted APIs (Groq primary, Gemini fallback). A deterministic `LLM_PROVIDER=mock` exists only for key-free local tests and is not a product mode.
+- **No Docker.** Local development connects directly to a Neon development database, so the Docker Compose file described in early drafts was removed; this does not affect the product surface.
+- **Live accuracy numbers remain pending an API key.** The accuracy harness, filter-stage numbers, and synthetic labels are complete; end-to-end LLM figures will be filled into Section 8 when `GROQ_API_KEY`/`GEMINI_API_KEY` is available. No number has been fabricated.
+- **Human verification is unchanged and non-optional.** Every extracted clause must be accepted, edited, or rejected before it becomes an obligation; nothing in the scope refinements weakens that gate.
+

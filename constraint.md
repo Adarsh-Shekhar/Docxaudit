@@ -92,7 +92,20 @@ These mirror `PRD.md`'s Non-Goals, restated here as hard boundaries on effort:
 
 ---
 
-## Constraint Summary Table
+## Limits actually hit (Phase 34 sync, 2026-12-07)
+
+No free-tier quota was exceeded during the build. The honest status of each ceiling:
+
+- **Groq / Gemini (C-5):** no API key was available in the build environment, so live inference and the end-to-end accuracy run never executed. The pipeline, rate-limit/backoff logic, and the key-free simulated/mock paths were exercised instead; the daily cap was therefore not approached. Live numbers remain pending, not fabricated.
+- **Render / Vercel (C-5):** accounts were not provisioned, so no deployment or cold-start measurement was performed. The deployment runbook (`docs/deployment.md`) and health check are ready for when credentials exist; this blocks Phase 35.4, not the application code.
+- **Neon (C-5):** no Neon project was available, so no cloud migration ran. Tests and the Playwright suite use disposable SQLite databases; Alembic migrations are written and were applied/rolled back locally. This blocks plan item 3.7/6.1, not the schema.
+- **Docker (C-4):** the constraint assumed Docker for local Postgres, but the project deliberately runs against a Neon dev database instead (or SQLite for tests). Docker was not installed or required; this is a documented deviation, not an unhandled failure.
+- **Resend (C-5):** no API key, so real email delivery was not verified. The `console` provider exercises the same dispatch path, and the Resend provider is covered by a faked-HTTP test; "check spam" stays on the pre-demo checklist.
+
+**Handling rule followed:** none of these gaps was worked around by paying for a tier or by inventing results. They are recorded as blockers with the documented fallback path intact.
+
+---
+
 
 | ID | Constraint | Non-Negotiable? |
 |---|---|---|

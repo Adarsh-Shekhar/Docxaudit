@@ -885,9 +885,9 @@
 **Objective:** Systematically harden the app: consistent error responses, input validation, security checks, and operational robustness.
 
 **Tasks:**
-- [ ] 30.1 Standardized error envelope: `{detail, code}` for all errors; FastAPI exception handlers for validation, not-found, forbidden, server error. Never leak stack traces or document text (R-3).
-- [ ] 30.2 Input validation audit: every endpoint validates body/query/path via Pydantic; file uploads have size + type limits; date ranges bounded.
-- [ ] 30.3 Security audit checklist:
+- [x] 30.1 Standardized error envelope: `{detail, code}` for all errors; FastAPI exception handlers for validation, not-found, forbidden, server error. Never leak stack traces or document text (R-3).
+- [x] 30.2 Input validation audit: every endpoint validates body/query/path via Pydantic; file uploads have size + type limits; date ranges bounded.
+- [x] 30.3 Security audit checklist:
   - JWT expiry + refresh rotation.
   - Org scoping present on every data endpoint (automated grep test listing all routes and asserting a dependency).
   - No raw SQL; no string interpolation.
@@ -895,16 +895,20 @@
   - CORS restricted to known origins.
   - File access checks on every evidence/download endpoint.
   - Password hashing cost adequate.
-- [ ] 30.4 Rate limiting on auth endpoints (basic, in-memory) to slow brute force.
-- [ ] 30.5 Graceful degradation: LLM provider down → document marked failed, retry available; email provider down → notification marked failed, retried next run.
-- [ ] 30.6 Health check deepened: `/health` checks DB connectivity (and optionally LLM reachability without spending quota).
-- [ ] 30.7 Tests: error envelope shape; validation errors return 422; security checklist items verified.
+- [x] 30.4 Rate limiting on auth endpoints (basic, in-memory) to slow brute force.
+- [x] 30.5 Graceful degradation: LLM provider down → document marked failed, retry available; email provider down → notification marked failed, retried next run.
+- [x] 30.6 Health check deepened: `/health` checks DB connectivity (and optionally LLM reachability without spending quota).
+- [x] 30.7 Tests: error envelope shape; validation errors return 422; security checklist items verified.
 
 **Deliverables:** Hardened app + security checklist evidence + tests.
 
 **Definition of Done:** Security checklist fully green; error responses consistent; no secrets in repo; tests pass.
 
 **Dependencies:** Phase 29.
+
+> **Status (2026-12-07):** Done — every error now leaves as `{"detail", "code"}` (`app/core/errors.py`), including validation (422 `validation_error`), not-found, forbidden, conflict, method-not-allowed, rate-limit and unexpected 500s; validation payloads are stripped to `{loc,msg,type}` so submitted values (e.g. passwords) never echo back, and unhandled errors log server-side while the client gets a generic message. Refresh tokens rotate through `users.refresh_token_version` (migration `d1b7c3e5f9a2`, `rv` claim; replay of a used token → 401) and the frontend stores the rotated pair on a 401. Auth routes take an in-memory sliding-window throttle per client IP + route (`AUTH_RATE_LIMIT_PER_MINUTE`, default 10; `0` disables) returning 429 with `Retry-After`; the limiter is process-local and documented as such. `/health` now checks DB connectivity (`{"status":"ok","database":"ok"}`, 503 `service_unavailable` otherwise). Validation audit confirmed Pydantic/`extra="forbid"` bodies and typed query/path params, 25 MB / 10 MB upload caps with MIME allowlists, and bounded date ranges (calendar ≤90 days, `due_from ≤ due_to` now 422). Checklist evidence lives in `docs/security-checklist.md`, backed by **13 new tests (151 total)** in `backend/tests/test_hardening.py` — envelope shapes, sanitized 422s, bcrypt cost 12, expired JWT, refresh replay, throttle, health up/down, CORS, a route audit that flattens included routers and requires `get_current_user` on every non-public route (≥20 checked), and scans for raw SQL and live-key patterns. Frontend tsc/eslint/build clean, **56 tests** pass; migration round-tripped up → down → up on fresh SQLite. **Live smoke:** health ok; unauth 401 envelope; 422 without echoing the password; refresh rotated + old replay 401 + rotated access 200; 5×401 then 429 with `Retry-After: 60`; browser tampering with the stored access token triggered a refresh and stored both new tokens. **Residual risks:** no account lockout, tokens in `localStorage`, per-process throttle (single-instance free tier), no CSP header, `gitleaks`/dependency scanning not automated — all listed with mitigations in the checklist.
+
+**Risks/Notes:** `detail` stays a string wherever possible so the existing frontend error helper needed no change; `code` is the stable field for branching. The throttle intentionally keys on route scope so a login flood cannot exhaust the refresh bucket, and tests get `AUTH_RATE_LIMIT_PER_MINUTE=10000` with an autouse reset. Do not set the limit to `0` outside local tooling.
 
 ---
 
@@ -1106,7 +1110,7 @@
 
 ## 6. Open Questions (Carried From PRD §12 — Resolve Before/During Build)
 
-1. **Recurring obligations:** auto-regenerate next task on completion, or manual roll-over? Default assumption: auto-regenerate. **Resolve before Phase 29.**
+1. **Recurring obligations:** auto-regenerate next task on completion, or manual roll-over? **Resolved 2026-12-07 (Phase 29):** auto-regenerate is the default (`RECURRENCE_AUTO_CREATE=true`); set it false for manual roll-over.
 2. **OCR for scanned contracts:** out of scope for v1 (C-7). Confirm no change.
 3. **Pilot/test org:** synthetic test-contract set vs. real org. Decision affects Phase 31 data. **Resolve before Phase 31.**
 4. **Invite flow:** admin creates user with temp password (simple) vs. email invite link (stretch). Default: simple. **Resolve before Phase 5.**

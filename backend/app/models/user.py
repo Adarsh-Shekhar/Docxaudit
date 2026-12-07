@@ -29,6 +29,12 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
 
+    # Phase 30.3 refresh rotation: the `rv` claim of a refresh token must match
+    # this counter; rotating increments it, which retires every older token.
+    refresh_token_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+
     role: Mapped[UserRole] = mapped_column(
         Enum(UserRole, name="user_role", native_enum=False,
              values_callable=lambda e: [m.value for m in e]),

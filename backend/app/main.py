@@ -10,9 +10,13 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import get_settings
-from app.core.db import get_engine
+from app.core.db import get_engine, get_session_factory
+from app.core.errors import install_error_handlers
 
 
 @asynccontextmanager
@@ -36,6 +40,8 @@ def create_app() -> FastAPI:
         version="0.1.0",
         lifespan=lifespan,
     )
+    # Phase 30.1: every error leaves as {"detail", "code"} — no traces.
+    install_error_handlers(app_)
     app_.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.frontend_origin],
@@ -68,8 +74,22 @@ def create_app() -> FastAPI:
     app_.include_router(notifications.router)
 
     @app_.get("/health", tags=["ops"])
-    def health() -> dict[str, Any]:
-        return {"status": "ok"}
+    def health() -> Any:
+        """Liveness + database reachability (Phase 30.6)."""
+        try:
+            with get_session_factory()() as session:
+                session.execute(select(1)).scalar_one()
+        except SQLAlchemyError:
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "status": "degraded",
+                    "database": "down",
+                    "detail": "Database unavailable",
+                    "code": "service_unavailable",
+                },
+            )
+        return {"status": "ok", "database": "ok"}
 
     return app_
 

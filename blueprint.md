@@ -148,6 +148,8 @@ Each phase has an explicit **Definition of Done** — don't start the next phase
 
 **Definition of Done:** Measured accuracy numbers exist and are documented; the full flow is rehearsed end-to-end at least once; all five project docs are current.
 
+> **Status (2026-12-07):** Local rehearsal and fallback plan complete (`docs/demo-runbook.md`; Playwright full flow ~33 s). Deployment, the live pre-demo checklist, and the `v1.0-demo` tag remain blocked on Render/Vercel/Neon/Groq/Gemini/Resend accounts. Live accuracy numbers are likewise pending a real provider key — no figures were invented.
+
 ---
 
 ### Phase 6 — Stretch Goals (only after Phase 5 is solid)

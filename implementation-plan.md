@@ -1032,8 +1032,8 @@
   - [ ] Confirm Gemini fallback credentials valid.
   - [ ] Have a pre-uploaded, pre-verified sample document ready as fallback.
   - [ ] Confirm test emails actually arrive (check spam).
-- [ ] 35.2 Rehearse the demo script end-to-end (upload → extract → verify → task → calendar → alert) with timing.
-- [ ] 35.3 Prepare a fallback plan for each likely failure (cold start, 429, email in spam).
+- [x] 35.2 Rehearse the demo script end-to-end (upload → extract → verify → task → calendar → alert) with timing.
+- [x] 35.3 Prepare a fallback plan for each likely failure (cold start, 429, email in spam).
 - [ ] 35.4 Final deploy of `main` to Vercel + Render; smoke-test deployed stack.
 - [ ] 35.5 Tag a release (`v1.0-demo`) in git.
 
@@ -1042,6 +1042,10 @@
 **Definition of Done — Demo/Final:** Measured accuracy numbers exist and are documented; the full flow is rehearsed end-to-end at least once; all five project docs are current; deployed stack smoke-tested.
 
 **Dependencies:** Phase 34.
+
+> **Status (2026-12-07):** 35.2 and 35.3 done locally. The timed rehearsal is the key-free Playwright flow (`cd frontend && npx playwright test`): backend reset + migrations + full register→review→task→evidence→calendar→notification→audit path passes in ~33 s (flow ~16–17 s), repeated from a clean database. `docs/demo-runbook.md` contains the timed script, a per-failure fallback table (Render/Neon cold start, Groq 429 → Gemini, email spam/console, weak extraction, deploy failure, expired credentials), and the pre-demo checklist. 35.1, 35.4, and 35.5 remain **blocked on user-owned accounts/keys**: Render, Vercel, Neon, Groq/Gemini, and Resend are not provisioned, so wake-ups, quota checks, real email delivery, a deployed smoke test, and a truthful `v1.0-demo` tag cannot be completed. No deploy or tag was fabricated.
+
+> **Risks/Notes:** The local rehearsal does not prove deployed cold-start behavior; the runbook says so explicitly. Tag only after 35.4 is green and the PRD §8 live accuracy paragraph is filled from a real `eval.run_eval --provider groq` run.
 
 ---
 

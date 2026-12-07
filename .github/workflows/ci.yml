@@ -21,15 +21,14 @@ jobs:
           . .venv/bin/activate
           pip install --upgrade pip
           pip install -r backend/requirements.txt
+      - name: Download spaCy model
+        run: .venv/bin/python -m spacy download en_core_web_sm
       - name: Lint (ruff)
-        run: . .venv/bin/activate
-          ruff check backend
+        run: .venv/bin/ruff check backend
       - name: Type check (mypy)
-        run: . .venv/bin/activate
-          mypy
+        run: .venv/bin/mypy
       - name: Tests (pytest)
-        run: . .venv/bin/activate
-          pytest backend/tests -q
+        run: .venv/bin/pytest backend/tests -q
 
   frontend:
     runs-on: ubuntu-latest

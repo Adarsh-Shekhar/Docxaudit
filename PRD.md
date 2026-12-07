@@ -172,6 +172,6 @@ See `blueprint.md` for the detailed, phased build plan. At the product level:
 
 ## 12. Open Questions
 
-- Should recurring obligations (e.g., "annual insurance certificate") auto-regenerate next year's task on completion, or require a manual roll-over? *(Default assumption: auto-regenerate — confirm before Beta.)*
+- Should recurring obligations (e.g., "annual insurance certificate") auto-regenerate next year's task on completion, or require a manual roll-over? *(Resolved 2026-12-07: auto-regenerate is the default — `RECURRENCE_AUTO_CREATE=true`; set it false to require manual roll-over.)*
 - Is OCR for scanned/image-based contracts in scope for this capstone cycle, or a documented stretch goal? *(Currently treated as out of scope — see `constraint.md`.)*
 - What is the actual organization/pilot this will be tested against, if any, versus a synthetic test-contract set?

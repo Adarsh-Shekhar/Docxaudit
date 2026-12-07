@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # Candidate filter tuning (Phase 9.3 — accuracy lever, never hardcoded)
     filter_min_signals: int = Field(default=1, alias="FILTER_MIN_SIGNALS")
 
+    # Recurrence (Phase 29): auto-create the next occurrence on completion.
+    recurrence_auto_create: bool = Field(default=True, alias="RECURRENCE_AUTO_CREATE")
+
     # Notifications (Phase 26): daily scan + lead-time defaults.
     scheduler_enabled: bool = Field(default=True, alias="SCHEDULER_ENABLED")
     notification_default_lead_time_days: int = Field(

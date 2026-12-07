@@ -172,4 +172,15 @@ describe("describeAuditEntry", () => {
       ),
     ).toBe("updated due date, recurrence");
   });
+
+  it("describes an auto-generated next occurrence", () => {
+    expect(
+      describeAuditEntry(
+        entry({
+          action: "task.recurred",
+          details: { recurrence_rule: "yearly", due_date: "2027-06-15" },
+        }),
+      ),
+    ).toMatch(/^completed the previous occurrence and auto-created this one, due .*2027/);
+  });
 });

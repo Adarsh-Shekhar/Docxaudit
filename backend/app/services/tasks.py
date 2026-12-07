@@ -27,6 +27,7 @@ from app.models.task import Task, TaskStatus
 from app.models.user import User
 from app.schemas.task import TaskCreate, TaskUpdate
 from app.services.audit import log_action
+from app.services.recurrence import create_next_occurrence
 
 ALLOWED_STATUS_TRANSITIONS: dict[TaskStatus, frozenset[TaskStatus]] = {
     TaskStatus.OPEN: frozenset({TaskStatus.IN_PROGRESS, TaskStatus.DONE}),
@@ -238,6 +239,9 @@ def update_task(
         action="task.updated",
         details={"changes": field_changes},
     )
+    # Phase 29.2: closing a recurring task opens the next occurrence.
+    if new_status == TaskStatus.DONE:
+        create_next_occurrence(db, actor=actor, task=task)
     return _record(db, task)
 
 

@@ -14,6 +14,7 @@ import {
   TASK_STATUS_BADGE_CLASS,
   TASK_STATUS_LABEL,
   formatDueDate,
+  nextOccurrenceDate,
 } from "@/lib/tasks";
 import { EmptyState, ErrorState } from "@/components/ErrorState";
 import { InlineSpinner } from "@/components/FullPageLoader";
@@ -178,8 +179,12 @@ export default function TasksPage(): ReactNode {
                     {task.title}
                   </Link>
                   {task.recurrence_rule !== "none" && (
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-500" data-testid={`task-recurrence-${task.id}`}>
                       Repeats {RECURRENCE_LABEL[task.recurrence_rule].toLowerCase()}
+                      {task.due_date &&
+                        ` · next ${formatDueDate(
+                          nextOccurrenceDate(task.due_date, task.recurrence_rule),
+                        )}`}
                     </div>
                   )}
                 </td>

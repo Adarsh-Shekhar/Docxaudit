@@ -47,6 +47,9 @@ resend>=2.0
 # Scheduler
 apscheduler>=3.10
 
+# Accuracy evaluation (Phase 31; dev tooling, not imported by the app)
+duckdb>=1.1
+
 # Testing / quality
 pytest>=8.3
 pytest-asyncio>=0.24

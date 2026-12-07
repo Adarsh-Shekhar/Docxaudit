@@ -20,7 +20,7 @@ from app.pipeline.parse import Chunk
 OBLIGATION_KEYWORDS: tuple[str, ...] = (
     "renew", "renewal", "terminate", "termination", "notice", "shall", "must",
     "obligation", "comply", "certificate", "insurance", "payment", "due",
-    "expiration", "expire",
+    "expiration", "expire", "assign",
 )
 
 _DATE_PATTERNS: tuple[re.Pattern[str], ...] = (

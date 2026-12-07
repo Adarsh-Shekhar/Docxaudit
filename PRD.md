@@ -136,7 +136,9 @@ All three personas share one constraint: no legal background, and no budget for 
 | % of tasks completed before their due date (across a pilot period) | ≥ 90% |
 | Alerts delivered with correct lead time | 100% (this is a correctness requirement, not an aspiration) |
 
-These are prototype-stage benchmarks to validate against a labeled test set of real or representative contracts — not claims about current performance.
+These are prototype-stage benchmarks to validate against a labeled test set of real or representative contracts - not claims about current performance.
+
+**Measured so far (2026-12-07, synthetic set):** the Phase 31 harness (`backend/eval`, report at `docs/accuracy-report.md`) runs 8 synthetic contracts / 112 labeled clauses (72 obligations, 40 negatives). The deterministic candidate filter — the only stage measurable without an LLM API key — currently recovers **72/72 labeled obligations (100% filter recall)** with **22.5% negative pass-through** (9/40; extra LLM calls, not incorrect output). This is after adding `assign` to the keyword signals, which recovered one undated assignment duty (98.6% before). **End-to-end LLM recall/precision/FPR are pending** `GROQ_API_KEY`/`GEMINI_API_KEY`; the committed report is an explicitly-labeled simulated harness self-test, **not** an accuracy measurement. Run `python -m eval.run_eval --provider groq` to fill in the real figures, then replace this paragraph with the measured values (and the model/date).
 
 ---
 

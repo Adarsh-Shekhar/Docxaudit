@@ -68,7 +68,7 @@ Each phase has an explicit **Definition of Done** — don't start the next phase
 ### Phase 0 — Foundations
 **Implements:** infrastructure baseline, FR-5.1/FR-5.2
 
-- [ ] Scaffold `backend/` (FastAPI) and `frontend/` (React + Vite) per the structure above *(all backend phases 2–13 + 20–26 done; frontend Phases 14–25 done: auth + documents + review viewer with bbox highlights + verification UI + filterable obligations list with citation deep-links + task list/detail, convert-to-task dialog, status transitions, evidence attachments, task change-history timeline, and the month/week calendar with overdue digest — **Alpha DoD met**; notification scheduling + in-app endpoints + Resend email dispatch + notification centre UI (bell, filters, mark-read, snooze, dismiss) + recurring-task auto-regeneration + hardening (error envelope, refresh rotation, auth throttling, DB health, security checklist) done; Phases 31+ (accuracy eval, Beta polish) pending)*
+- [ ] Scaffold `backend/` (FastAPI) and `frontend/` (React + Vite) per the structure above *(all backend phases 2–13 + 20–26 done; frontend Phases 14–25 done: auth + documents + review viewer with bbox highlights + verification UI + filterable obligations list with citation deep-links + task list/detail, convert-to-task dialog, status transitions, evidence attachments, task change-history timeline, and the month/week calendar with overdue digest — **Alpha DoD met**; notification scheduling + in-app endpoints + Resend email dispatch + notification centre UI (bell, filters, mark-read, snooze, dismiss) + recurring-task auto-regeneration + hardening (error envelope, refresh rotation, auth throttling, DB health, security checklist) + accuracy-eval harness with a labeled synthetic set (live LLM numbers pending a key) done; Phases 32+ (E2E, a11y, docs, demo) pending)*
 - [ ] ~~`docker-compose.yml` for local Postgres~~ → removed (2026-11-03): local dev uses a Neon dev database directly; no Docker
 - [ ] GitHub repo + Actions CI (lint + test stub) *(ci.yml written; must be pushed to GitHub to verify green — pending user)*
 - [x] `Organization` and `User` models + Alembic migration *(full 9-table initial migration `cc9a63fd79ed`, rollback-tested 2026-11-03)*
@@ -137,8 +137,8 @@ Each phase has an explicit **Definition of Done** — don't start the next phase
 ### Phase 5 — Hardening, Accuracy Evaluation & Demo Prep
 **Implements:** PRD Section 8 success metrics — completes the **Demo/Final** milestone
 
-- [ ] Assemble a small labeled test-contract set (synthetic or public-domain — `constraint.md` C-8)
-- [ ] Run the DuckDB-based precision/recall evaluation against the PRD Section 8 targets; record actual numbers
+- [x] Assemble a small labeled test-contract set (synthetic or public-domain — `constraint.md` C-8) — 8 synthetic contracts / 112 clauses (72 obligations, 40 negatives) in `backend/eval/dataset.py`
+- [ ] Run the DuckDB-based precision/recall evaluation against the PRD Section 8 targets; record actual numbers — harness, DuckDB storage, report and filter-stage numbers done; **live LLM numbers pending an API key** (`python -m eval.run_eval --provider groq`)
 - [ ] Playwright E2E test covering the full upload → verify → task → alert flow
 - [ ] Basic accessibility pass (contrast, keyboard navigation)
 - [ ] Documentation pass: make sure `PRD.md`/`TRD.md`/`rules.md`/`constraint.md` reflect what was actually built, not just what was planned (`rules.md`, Part D)

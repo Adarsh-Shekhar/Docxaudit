@@ -254,7 +254,7 @@ GitHub repo
 | Layer | Tooling | Notes |
 |---|---|---|
 | Backend unit/integration | **pytest** + `httpx` (async test client) | Cover extraction pipeline steps independently of the LLM call (mock the LLM response) so tests are fast and don't burn API quota |
-| Extraction accuracy | **DuckDB** + a hand-labeled test set of clauses | Load extraction output + ground-truth labels, compute precision/recall directly against the Section 8 targets in `PRD.md` |
+| Extraction accuracy | **DuckDB** + a hand-labeled test set of clauses | `backend/eval` runs the real parse → filter → extract → citation path over 8 synthetic contracts (72 labeled obligations, 40 negatives), computes type-aware recall/precision/FPR, and stores per-clause results in DuckDB. Command: `PYTHONPATH=backend .\\.venv\\Scripts\\python.exe -m eval.run_eval --provider groq`. Without a key, `--provider simulated` is an explicitly-labeled harness self-test, not a measurement. Report: `docs/accuracy-report.md` |
 | Frontend unit | **Vitest** + React Testing Library | Free, fast, Vite-native |
 | End-to-end | **Playwright** (free, open source) | Script the full upload → verify → task → alert flow at least once before each milestone demo |
 

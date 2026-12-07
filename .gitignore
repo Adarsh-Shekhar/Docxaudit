@@ -51,3 +51,7 @@ smoke_uploads/
 
 # Accuracy-eval artifacts (regenerate with `python -m eval.run_eval`)
 backend/eval/results/
+
+# Playwright E2E artifacts (Phase 32)
+e2e_backend.db*
+e2e_uploads/

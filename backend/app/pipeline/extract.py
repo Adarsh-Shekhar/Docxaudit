@@ -128,11 +128,94 @@ class MockProvider:
         return self._response
 
 
+_PROMPT_CHUNK_RE = re.compile(r'Contract clause:\s*"""(?P<chunk>.*?)"""', re.DOTALL)
+
+
+def _prompt_chunk_text(prompt: str) -> str:
+    """Recover the clause body from the rendered prompt (mock providers)."""
+    match = _PROMPT_CHUNK_RE.search(prompt)
+    return match.group("chunk") if match else prompt
+
+
+class DeterministicKeywordProvider:
+    """Key-free provider for local E2E runs (`LLM_PROVIDER=mock`).
+
+    It applies fixed keyword rules to the clause in the prompt and always
+    returns schema-valid JSON with a quote copied verbatim from the clause, so
+    citation verification succeeds deterministically. It never touches the
+    network and is NOT a model or an accuracy benchmark — the Phase 31
+    `simulated` provider is the separate harness self-test. Use only for
+    local development and Playwright runs where an API key is unavailable.
+    """
+
+    name = "mock"
+    model = "deterministic-keywords-v1"
+
+    # Rule order matters: "insurance ... renewed annually" is evidence, not a
+    # renewal duty, so evidence/payment/termination are checked first.
+    _RULES: tuple[tuple[tuple[str, ...], str], ...] = (
+        (
+            (
+                "insurance",
+                "certificate",
+                "attestation",
+                "soc 2",
+                "audit report",
+                "compliance report",
+            ),
+            "evidence_compliance",
+        ),
+        (
+            ("invoice", "payment", "shall pay", "fee", "retainer", "reimburse"),
+            "payment_trigger",
+        ),
+        (("terminate", "termination", "cancel"), "termination_notice"),
+        (("renew", "renewal", "extension"), "renewal"),
+        (
+            ("notice", "report", "deliver", "provide", "maintain", "submit", "comply"),
+            "evidence_compliance",
+        ),
+    )
+
+    def _classify(self, text: str) -> str:
+        lowered = " ".join(text.split()).lower()
+        for keywords, obligation_type in self._RULES:
+            if any(keyword in lowered for keyword in keywords):
+                return obligation_type
+        return "other"
+
+    def complete_json(self, prompt: str, *, timeout: float) -> str:
+        del timeout
+        chunk = _prompt_chunk_text(prompt)
+        obligation_type = self._classify(chunk)
+        if obligation_type == "other":
+            summary = (
+                "This clause appears to be descriptive or procedural rather than an "
+                "obligation with a deadline."
+            )
+            confidence = 0.2
+        else:
+            readable = obligation_type.replace("_", " ")
+            summary = f"This clause appears to require action related to {readable} by the stated date."
+            confidence = 0.8
+        payload: dict[str, object] = {
+            "obligation_type": obligation_type,
+            "plain_language_summary": summary,
+            "key_dates": [],
+            "responsible_party": "the party named in the clause",
+            "llm_confidence": confidence,
+            "source_quote": chunk.strip()[:120],
+        }
+        return json.dumps(payload)
+
+
 # ── interface ────────────────────────────────────────────────────────────────
 
 _PROVIDERS: dict[str, type] = {
     "groq": GroqProvider,
     "gemini": GeminiProvider,
+    # Key-free deterministic provider for local E2E runs only.
+    "mock": DeterministicKeywordProvider,
 }
 
 
@@ -143,7 +226,7 @@ def _get_provider(name: str | None = None, *, mock_response: str | None = None) 
     provider_name = (name or get_settings().llm_provider).lower()
     cls = _PROVIDERS.get(provider_name)
     if cls is None:
-        msg = f"Unknown LLM_PROVIDER {provider_name!r} (supported: groq, gemini)"
+        msg = f"Unknown LLM_PROVIDER {provider_name!r} (supported: groq, gemini, mock)"
         raise ExtractionFailedError(msg)
     return cls()
 

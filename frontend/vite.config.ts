@@ -21,5 +21,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./tests/setup.ts"],
     css: false,
+    // Playwright specs live in frontend/e2e and are run by Playwright, not Vitest.
+    exclude: ["**/node_modules/**", "**/dist/**", "**/e2e/**"],
   },
 });

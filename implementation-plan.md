@@ -947,18 +947,22 @@
 **Objective:** Script the full upload → verify → task → alert flow at least once before the demo, catching integration regressions.
 
 **Tasks:**
-- [ ] 32.1 Playwright setup in `frontend/tests/e2e/` (or root `e2e/`); configure base URL (local or deployed preview).
-- [ ] 32.2 E2E scenario 1: register → login → upload synthetic PDF → wait for extraction → verify all clauses (accept/edit/reject) → confirm obligations list.
-- [ ] 32.3 E2E scenario 2: convert obligation → task → assign owner → attach evidence → mark done → check audit trail.
-- [ ] 32.4 E2E scenario 3: calendar shows task; notification appears; (email verified manually/out-of-band).
+- [x] 32.1 Playwright setup in `frontend/tests/e2e/` (or root `e2e/`); configure base URL (local or deployed preview).
+- [x] 32.2 E2E scenario 1: register → login → upload synthetic PDF → wait for extraction → verify all clauses (accept/edit/reject) → confirm obligations list.
+- [x] 32.3 E2E scenario 2: convert obligation → task → assign owner → attach evidence → mark done → check audit trail.
+- [x] 32.4 E2E scenario 3: calendar shows task; notification appears; (email verified manually/out-of-band).
 - [ ] 32.5 Run E2E in CI (optional, may be flaky on free runners — run locally before demos at minimum).
-- [ ] 32.6 Document how to run E2E locally.
+- [x] 32.6 Document how to run E2E locally.
 
 **Deliverables:** Playwright suite + docs.
 
 **Definition of Done:** Full flow runs green locally at least once; documented.
 
 **Dependencies:** Phase 31.
+
+> **Status (2026-12-07):** Done locally; 32.5 stays optional/open. `frontend/playwright.config.ts` starts both servers itself: `e2e/start-backend.mjs` resolves the repo `.venv` Python, deletes `e2e_backend.db`/`e2e_uploads/`, applies Alembic migrations, and launches uvicorn on **127.0.0.1:8010** with `LLM_PROVIDER=mock`, `SCHEDULER_ENABLED=false`, `EMAIL_PROVIDER=console`; Vite runs on **localhost:5180** with `VITE_API_BASE_URL` pointed at 8010. The dedicated ports mean an existing dev server is never reused. `LLM_PROVIDER=mock` is a new deterministic keyword provider (`DeterministicKeywordProvider`) that copies its `source_quote` verbatim from the clause, so extraction and citation verification work without any API key; it is explicitly dev/test-only and **not** an accuracy measure. One ordered spec (`e2e/contract-flow.spec.ts`) covers the three scenarios: register → logout → login → upload the committed synthetic PDF → extract/poll to `completed` → accept 2 / edit 1 / reject the rest → confirmed-obligation panel + acknowledgment → obligations list; invite a member via `POST /users` → convert an obligation → assign that member → evidence upload → calendar event + weekly digest; `POST /notifications/scan` creates in-app **and** email rows (console provider, `emails_sent ≥ 1`, `emails_failed = 0`) → notification centre shows the alert; then mark the task done and assert the audit sentences (“changed status from Open to Done”, “created this task”, “attached evidence”). **Run result:** `1 passed (27.3s)` end-to-end, twice from a clean DB. Vitest stays isolated via an `e2e/**` exclude; `tsc --noEmit` includes the new TS files. Runbook: `docs/e2e.md` (`npm run e2e`, `e2e:install`, headed/debug/trace variants). Backend **155 tests** now (new mock-provider test); ruff/mypy clean.
+
+**Risks/Notes:** CI was left unchanged (32.5): the browser download and two-server startup are a real cost on free runners, while the documented local gate is reliable. The suite is intentionally one serial flow because each stage depends on the previous one; split it only if parallel isolation is added (per-test users/documents). `e2e_backend.db*` and `e2e_uploads/` are gitignored, so no synthetic data or Neon credentials are touched. If a test fails before cleanup, the next run deletes the old database automatically.
 
 ---
 

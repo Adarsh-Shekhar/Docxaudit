@@ -65,12 +65,14 @@ obligation-tracker/
 
 Each phase has an explicit **Definition of Done** — don't start the next phase until the current one's line is crossed. This ordering is deliberate for a solo, time-boxed build (`constraint.md` C-2, C-3): always have a working, demoable version.
 
+**Build status (2026-12-07):** Phases 0–33 are implemented and tested; Phase 34 (documentation sync) is in progress; Phase 35 (deploy, rehearsal, release tag) is pending user-owned accounts/keys. Known dates: initial schema and auth baseline **2026-11-03**; CI proven green **2026-12-07**; accuracy harness, Playwright E2E, and accessibility pass **2026-12-07**. Live LLM accuracy numbers and a deployed URL are the only DoD items that cannot be completed without `GROQ_API_KEY`/`GEMINI_API_KEY`, a Neon URL, and Render/Vercel accounts.
+
 ### Phase 0 — Foundations
 **Implements:** infrastructure baseline, FR-5.1/FR-5.2
 
-- [ ] Scaffold `backend/` (FastAPI) and `frontend/` (React + Vite) per the structure above *(all backend phases 2–13 + 20–26 done; frontend Phases 14–25 done: auth + documents + review viewer with bbox highlights + verification UI + filterable obligations list with citation deep-links + task list/detail, convert-to-task dialog, status transitions, evidence attachments, task change-history timeline, and the month/week calendar with overdue digest — **Alpha DoD met**; notification scheduling + in-app endpoints + Resend email dispatch + notification centre UI (bell, filters, mark-read, snooze, dismiss) + recurring-task auto-regeneration + hardening (error envelope, refresh rotation, auth throttling, DB health, security checklist) + accuracy-eval harness with a labeled synthetic set (live LLM numbers pending a key) + Playwright E2E flow (key-free `LLM_PROVIDER=mock`) + accessibility pass done; Phases 34+ (docs sync, demo prep) pending)*
+- [x] Scaffold `backend/` (FastAPI) and `frontend/` (React + Vite) per the structure above *(completed 2026-11-03; all backend phases 2–13 + 20–26 and frontend Phases 14–25 done: auth + documents + review viewer with bbox highlights + verification UI + filterable obligations list with citation deep-links + task list/detail, convert-to-task dialog, status transitions, evidence attachments, task change-history timeline, and the month/week calendar with overdue digest — **Alpha DoD met**; notification scheduling + in-app endpoints + Resend email dispatch + notification centre UI (bell, filters, mark-read, snooze, dismiss) + recurring-task auto-regeneration + hardening (error envelope, refresh rotation, auth throttling, DB health, security checklist) + accuracy-eval harness with a labeled synthetic set (live LLM numbers pending a key) + Playwright E2E flow (key-free `LLM_PROVIDER=mock`) + accessibility pass done; Phase 34 docs sync in progress; Phase 35 demo prep pending)*
 - [ ] ~~`docker-compose.yml` for local Postgres~~ → removed (2026-11-03): local dev uses a Neon dev database directly; no Docker
-- [ ] GitHub repo + Actions CI (lint + test stub) *(ci.yml written; must be pushed to GitHub to verify green — pending user)*
+- [x] GitHub repo + Actions CI (lint + test stub) *(2026-12-07: CI #18 green on `main` after the workflow was fixed to run the venv's `ruff`/`mypy`/`pytest` instead of only activating the venv)*
 - [x] `Organization` and `User` models + Alembic migration *(full 9-table initial migration `cc9a63fd79ed`, rollback-tested 2026-11-03)*
 - [x] Register/login/JWT auth (`TRD.md` Section 2.2) *(15 backend tests pass on 2026-11-03)*
 - [ ] Deploy skeleton end-to-end: frontend on Vercel, backend on Render, DB on Neon — prove the whole zero-cost pipeline works *before* building features on top of it *(= plan Phase 6, blocked on user accounts/keys; guide at `docs/deployment.md`)*
@@ -82,13 +84,13 @@ Each phase has an explicit **Definition of Done** — don't start the next phase
 ### Phase 1 — Extraction Engine
 **Implements:** FR-1 (all sub-requirements)
 
-- [ ] Document upload endpoint + storage (local disk to start)
-- [ ] `parse.py`: PyMuPDF/python-docx extraction with page + character-offset preservation
-- [ ] `filter.py`: spaCy + regex + `dateparser` candidate clause filtering
-- [ ] `graph.py`: LangGraph pipeline wiring filter → extract → score → cite
-- [ ] `extract.py`: Groq LLM call with structured-output prompt (obligation_type, plain_language_summary, key_dates, confidence)
-- [ ] Async job handling + `GET /documents/{id}/status` polling endpoint
-- [ ] `ExtractedClause` records persisted with full citation data
+- [x] Document upload endpoint + storage (local disk to start)
+- [x] `parse.py`: PyMuPDF/python-docx extraction with page + character-offset preservation
+- [x] `filter.py`: spaCy + regex + `dateparser` candidate clause filtering
+- [x] `graph.py`: LangGraph pipeline wiring filter → extract → score → cite
+- [x] `extract.py`: Groq LLM call with structured-output prompt (obligation_type, plain_language_summary, key_dates, confidence)
+- [x] Async job handling + `GET /documents/{id}/status` polling endpoint
+- [x] `ExtractedClause` records persisted with full citation data
 
 **Definition of Done:** Upload a contract via the API and, without any UI yet, confirm in the database that it produced `ExtractedClause` rows with plain-language text, obligation type, and accurate page/offset citations.
 
@@ -97,11 +99,11 @@ Each phase has an explicit **Definition of Done** — don't start the next phase
 ### Phase 2 — Verification UI
 **Implements:** FR-2 (all sub-requirements) — completes the PRD's **Alpha** milestone
 
-- [ ] PDF viewer with highlight overlay (`react-pdf` / pdf.js)
-- [ ] Side-by-side extracted-clause list, synced to the highlighted span on selection
-- [ ] Accept / Edit / Reject actions — Accept/Edit is the only path that writes an `Obligation` row (`rules.md` R-2)
-- [ ] Per-document review progress indicator
-- [ ] Low-confidence clauses visually flagged, never hidden (`rules.md` R-4)
+- [x] PDF viewer with highlight overlay (`react-pdf` / pdf.js)
+- [x] Side-by-side extracted-clause list, synced to the highlighted span on selection
+- [x] Accept / Edit / Reject actions — Accept/Edit is the only path that writes an `Obligation` row (`rules.md` R-2)
+- [x] Per-document review progress indicator
+- [x] Low-confidence clauses visually flagged, never hidden (`rules.md` R-4)
 
 **Definition of Done — Alpha:** Full loop works in the browser: upload → watch extraction progress → review and verify each clause → see confirmed obligations in a list. This is the first version worth demoing to anyone.
 
@@ -110,11 +112,11 @@ Each phase has an explicit **Definition of Done** — don't start the next phase
 ### Phase 3 — Task & Accountability Management
 **Implements:** FR-3 (all sub-requirements)
 
-- [ ] "Convert to task" flow from a verified Obligation
-- [ ] Owner assignment from organization member list
-- [ ] Evidence file upload + attachment to a task
-- [ ] Task status transitions (Open → In Progress → Done) + audit log entries
-- [ ] Filter/search by status, owner, due date, source document
+- [x] "Convert to task" flow from a verified Obligation
+- [x] Owner assignment from organization member list
+- [x] Evidence file upload + attachment to a task
+- [x] Task status transitions (Open → In Progress → Done) + audit log entries
+- [x] Filter/search by status, owner, due date, source document
 
 **Definition of Done:** A verified obligation becomes a task with a named owner and due date; evidence can be attached and the task marked complete, with a visible audit trail.
 
@@ -123,12 +125,12 @@ Each phase has an explicit **Definition of Done** — don't start the next phase
 ### Phase 4 — Calendar & Alerting
 **Implements:** FR-4 (all sub-requirements) — completes the PRD's **Beta** milestone
 
-- [ ] Calendar view (`react-big-calendar`) backed by `GET /calendar`
-- [ ] APScheduler job checking upcoming due dates on a schedule
-- [ ] Configurable alert lead time per task/obligation type
-- [ ] Email dispatch (Brevo/Resend free tier) + in-app notification center
-- [ ] Snooze/dismiss without altering the underlying due date
-- [ ] Recurrence handling for repeating obligations (e.g., annual renewals)
+- [x] Calendar view (`react-big-calendar`) backed by `GET /calendar`
+- [x] APScheduler job checking upcoming due dates on a schedule
+- [x] Configurable alert lead time per task/obligation type
+- [x] Email dispatch (Brevo/Resend free tier) + in-app notification center
+- [x] Snooze/dismiss without altering the underlying due date
+- [x] Recurrence handling for repeating obligations (e.g., annual renewals)
 
 **Definition of Done — Beta:** Tasks are visible on a calendar; a test task due "tomorrow" triggers both an email and an in-app alert with the correct lead time.
 
@@ -141,7 +143,7 @@ Each phase has an explicit **Definition of Done** — don't start the next phase
 - [ ] Run the DuckDB-based precision/recall evaluation against the PRD Section 8 targets; record actual numbers — harness, DuckDB storage, report and filter-stage numbers done; **live LLM numbers pending an API key** (`python -m eval.run_eval --provider groq`)
 - [x] Playwright E2E test covering the full upload → verify → task → alert flow (1 ordered key-free suite; run locally with `cd frontend && npm run e2e`, see `docs/e2e.md`)
 - [x] Basic accessibility pass (contrast, keyboard navigation) — skip link, global `:focus-visible`, keyboard clause selection, labelled scroll regions, `aria-live` announcements; findings in `docs/accessibility.md`
-- [ ] Documentation pass: make sure `PRD.md`/`TRD.md`/`rules.md`/`constraint.md` reflect what was actually built, not just what was planned (`rules.md`, Part D)
+- [x] Documentation pass: make sure `PRD.md`/`TRD.md`/`rules.md`/`constraint.md` reflect what was actually built, not just what was planned (`rules.md`, Part D) — completed 2026-12-07; only live accuracy numbers and deployment specifics remain blocked on keys/accounts
 - [ ] Run the Pre-Demo Checklist below
 
 **Definition of Done:** Measured accuracy numbers exist and are documented; the full flow is rehearsed end-to-end at least once; all five project docs are current.

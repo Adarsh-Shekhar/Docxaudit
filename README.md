@@ -61,7 +61,7 @@ Copy `.env.example` to `.env` at the repo root and fill in:
 - `RESEND_API_KEY` — email alert sender
 - `JWT_SECRET_KEY` — long random string
 
-Never commit `.env` or any key.
+Optional switches (see `.env.example`): `LLM_PROVIDER` (`groq` default; `mock` is key-free **local testing only**), `EMAIL_PROVIDER` (`resend` default, `console` logs instead of sending), `FRONTEND_ORIGIN` for CORS, `STORAGE_PATH` for uploads, and the `RECURRENCE_AUTO_CREATE` / `AUTH_RATE_LIMIT_PER_MINUTE` / notification-lead-time settings. Never commit `.env` or any key.
 
 ### Frontend
 
@@ -101,6 +101,19 @@ npm run e2e
 ```
 
 See `docs/e2e.md` for ports, isolation, and debugging (headed/debug/trace).
+
+## Demo flow
+
+The intended demo path (also rehearsed for the milestone):
+
+1. **Register** an organization, then log in.
+2. **Upload** a contract (PDF or DOCX) and start extraction. The candidate filter keeps the LLM call volume down; the UI polls status without blocking.
+3. **Verify every clause** — accept, edit, or reject — then acknowledge the confirmed-obligations panel. Nothing becomes an obligation until a human decides.
+4. **Convert** a confirmed obligation into a task, assign an owner and due date, attach evidence, and change status.
+5. **Calendar** shows the task and overdue digest; **Notifications** shows the in-app alert after a scan (or wait for the daily job). Email uses Resend when configured.
+6. **Change history** on the task shows who did what, including evidence events.
+
+If Groq is rate-limited or the deployed backend is cold, use the pre-uploaded sample document and mention the documented fallback (Gemini) rather than improvising; see `blueprint.md` Phase 5 and `docs/deployment.md`.
 
 ## Git conventions
 

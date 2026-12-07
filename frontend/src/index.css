@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Phase 33.2: keep a visible keyboard focus indicator even where components
+   use Tailwind's `focus:outline-none` for mouse aesthetics. WCAG 2.4.7. */
+:focus-visible {
+  outline: 2px solid #334155 !important; /* slate-700 */
+  outline-offset: 2px !important;
+}

@@ -38,7 +38,7 @@ function ExtractionStatusBadge({ documentId }: { documentId: string }) {
   });
   if (!data) return <InlineSpinner label="Checking status…" />;
   return (
-    <span data-testid={`status-${documentId}`} className="flex flex-col items-start gap-0.5">
+    <span data-testid={`status-${documentId}`} aria-live="polite" className="flex flex-col items-start gap-0.5">
       <span className={`rounded px-2 py-0.5 text-xs font-medium ${statusBadgeClass(data.status)}`}>
         {data.status}
       </span>

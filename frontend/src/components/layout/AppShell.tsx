@@ -38,6 +38,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-slate-900 focus:px-3 focus:py-2 focus:text-sm focus:text-white"
+      >
+        Skip to main content
+      </a>
       <DisclaimerBanner />
       <header className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
         <div className="flex items-center gap-4">
@@ -65,6 +71,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             data-testid="user-menu-button"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
             className="flex items-center gap-2 rounded px-3 py-2 text-sm hover:bg-slate-100"
           >
@@ -91,7 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="flex-1 px-4 py-6">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6">{children}</main>
     </div>
   );
 }

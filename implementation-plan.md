@@ -973,17 +973,21 @@
 **Objective:** Basic WCAG AA hygiene: contrast, keyboard navigation, alt text.
 
 **Tasks:**
-- [ ] 33.1 Color contrast check on all text (Tailwind defaults mostly OK; verify custom colors).
-- [ ] 33.2 Keyboard navigation: verification UI (clause list, accept/edit/reject, viewer scroll) fully operable without mouse; visible focus indicators.
-- [ ] 33.3 Alt text on icons; ARIA labels on interactive elements; form labels associated.
-- [ ] 33.4 Screen-reader sanity check on the document viewer (at minimum, announce selected clause).
-- [ ] 33.5 Document findings and fixes.
+- [x] 33.1 Color contrast check on all text (Tailwind defaults mostly OK; verify custom colors).
+- [x] 33.2 Keyboard navigation: verification UI (clause list, accept/edit/reject, viewer scroll) fully operable without mouse; visible focus indicators.
+- [x] 33.3 Alt text on icons; ARIA labels on interactive elements; form labels associated.
+- [x] 33.4 Screen-reader sanity check on the document viewer (at minimum, announce selected clause).
+- [x] 33.5 Document findings and fixes.
 
 **Deliverables:** Accessibility fixes + notes.
 
 **Definition of Done:** Verification UI is keyboard-navigable; contrast passes AA; alt text present.
 
 **Dependencies:** Phase 32.
+
+> **Status (2026-12-07):** Done. Contrast audit removed the last low-contrast labels (`text-slate-400` → `text-slate-500`: review-complete status suffix, task "Standalone" tag, member convert cell); tinted status badges already exceed AA and always pair colour with a text label. Keyboard: global `:focus-visible` outline overrides `focus:outline-none`; skip link + `main#main-content`; clause cards gained a keyboard `Show source` button (`aria-pressed`); DOCX highlights are `role="button"` with Enter/Space; the clause list and both viewer scroll panes are focusable labelled regions; the upload drop zone is an operable `role="button"`; the convert dialog autofocuses the title and closes on Escape. ARIA: decorative glyphs `aria-hidden`, icon-only controls labelled, every form control has a (sometimes `sr-only`) label, user menu exposes `aria-haspopup`/`aria-expanded`. Screen reader: a polite live region announces the selected clause (type, page, summary) and extraction status is `aria-live="polite"`. Verified by a new Vitest keyboard/announcement case (**57 frontend tests**), `tsc`, ESLint, build, and the key-free Playwright flow. Findings and accepted residual risks (no focus trap, PDF canvas not in the a11y tree, no axe/contrast gate in CI) are in `docs/accessibility.md`.
+
+> **Risks/Notes:** This is AA hygiene, not a full WCAG audit. The PDF canvas has no text layer for assistive tech; clause cards and the DOCX/`TextViewer` path are the accessible route. Adding axe/pa11y to CI is a cheap follow-up if a future theme change makes contrast regressions a concern.
 
 ---
 

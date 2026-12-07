@@ -214,7 +214,7 @@ export default function TasksPage(): ReactNode {
                       {task.document_filename}
                     </Link>
                   ) : (
-                    <span className="text-slate-400">Standalone</span>
+                    <span className="text-slate-500">Standalone</span>
                   )}
                 </td>
               </tr>

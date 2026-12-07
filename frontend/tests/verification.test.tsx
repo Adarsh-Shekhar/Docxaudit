@@ -255,4 +255,20 @@ describe("DocumentReviewPage — verification UI (Phase 18)", () => {
     );
     expect(localStorage.getItem("obt.review-ack.doc-1")).toBeTruthy();
   });
+
+  it("selects a clause from the keyboard and announces it (33.2/33.4)", async () => {
+    const c1 = clause({ id: "c1" });
+    mockListClauses.mockResolvedValue(listResponse([c1]));
+    renderPage();
+    const user = userEvent.setup();
+
+    await screen.findByTestId("clause-card-c1");
+    screen.getByTestId("select-c1").focus();
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByTestId("clause-card-c1")).toHaveAttribute("data-selected", "true");
+    expect(screen.getByTestId("clause-announcement")).toHaveTextContent(
+      "Selected clause: Renewal, page 1",
+    );
+  });
 });

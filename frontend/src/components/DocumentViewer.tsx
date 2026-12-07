@@ -81,7 +81,12 @@ export default function DocumentViewer({
         </button>
       </div>
 
-      <div className="max-h-[70vh] overflow-auto rounded border border-slate-200 p-2">
+      <div
+        role="region"
+        aria-label="Document pages, scrollable"
+        tabIndex={0}
+        className="max-h-[70vh] overflow-auto rounded border border-slate-200 p-2"
+      >
         <Document
           file={{ data: fileData }}
           onLoadSuccess={({ numPages }: { numPages: number }) => setPageCount(numPages)}

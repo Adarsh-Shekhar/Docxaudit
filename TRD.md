@@ -227,7 +227,7 @@ All endpoints (except `/auth/*`) require a valid JWT and are scoped to the calle
 | **Privacy** | Contract text sent to a third-party LLM API (Groq/Gemini) is a real privacy consideration for legal documents — see `rules.md` R-3 for handling rules, and the Ollama local-model option in Section 2.3 if a document is too sensitive to send externally |
 | **Reliability** | If the primary LLM provider errors or rate-limits, the pipeline should fail a single document gracefully (mark it "extraction failed, retry") rather than crash the whole request queue. Email failures mark the notification `failed` and retry on the next scan. `/health` reports DB reachability (503 when down). |
 | **Scalability** | Explicitly out of scope for v1 — see `constraint.md`. Free-tier infrastructure is not sized for production multi-tenant load, and that's an accepted trade-off, not an oversight |
-| **Accessibility** | Basic WCAG AA hygiene: sufficient color contrast, keyboard-navigable verification UI, alt text on icons |
+| **Accessibility** | Basic WCAG AA hygiene: sufficient color contrast, keyboard-navigable verification UI, alt text on icons | Implemented in Phase 33 and documented in `docs/accessibility.md`: `:focus-visible` outline, skip link, keyboard clause selection (`Show source`, Enter/Space on text highlights), focusable scroll regions, labelled controls, `aria-live` clause/status announcements, and a contrast pass on custom labels. Known gaps: no modal focus trap, PDF canvas content is not exposed to assistive tech, no automated axe/contrast gate in CI. |
 
 ---
 

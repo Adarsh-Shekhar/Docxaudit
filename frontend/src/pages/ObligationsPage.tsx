@@ -205,7 +205,7 @@ export default function ObligationsPage(): ReactNode {
                     onClick={() => setConverting(obligation)}
                     data-testid={`convert-${obligation.id}`}
                     className={`ml-2 rounded border border-slate-300 px-3 py-1.5 text-xs font-medium ${
-                      isAdmin ? "text-slate-700 hover:bg-slate-50" : "text-slate-400"
+                      isAdmin ? "text-slate-700 hover:bg-slate-50" : "text-slate-500"
                     }`}
                   >
                     Convert to task

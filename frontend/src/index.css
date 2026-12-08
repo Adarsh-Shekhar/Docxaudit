@@ -21,8 +21,10 @@
   /* Data-style numerals for readouts (shooting-panel feel). */
   code,
   kbd,
-  samp {
+  samp,
+  time {
     font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
   }
 
   ::selection {

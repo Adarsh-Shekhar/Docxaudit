@@ -118,7 +118,7 @@ export default function ClauseCard({
           >
             Show source
           </button>
-          <span className="text-xs text-slate-500">
+          <span className="font-mono text-xs text-slate-500">
             {clause.page_number !== null ? `p. ${clause.page_number}` : "§ text"}
           </span>
         </span>

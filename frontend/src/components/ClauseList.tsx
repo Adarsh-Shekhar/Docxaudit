@@ -26,10 +26,10 @@ export function ReviewProgressBar({ progress }: { progress: ReviewProgress }): R
     <div data-testid="review-progress" className="mb-1">
       <div className="mb-1 flex items-center justify-between text-xs text-slate-600">
         <span>
-          <strong className="font-semibold text-slate-800">{progress.reviewed}</strong> of{" "}
+          <strong className="font-mono font-semibold text-slate-800">{progress.reviewed}</strong> of{" "}
           {progress.total} clauses reviewed
         </span>
-        <span>{percent}%</span>
+        <span className="font-mono">{percent}%</span>
       </div>
       <div
         role="progressbar"

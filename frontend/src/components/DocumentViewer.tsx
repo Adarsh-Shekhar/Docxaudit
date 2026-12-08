@@ -57,17 +57,17 @@ export default function DocumentViewer({
 
   return (
     <div data-testid="pdf-viewer" className="flex flex-col gap-2">
-      <div className="flex items-center justify-between rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm">
+      <div className="flex items-center justify-between rounded border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-200">
         <button
           type="button"
           onClick={() => goTo(pageNumber - 1)}
           disabled={pageNumber <= 1}
           data-testid="prev-page"
-          className="rounded px-2 py-1 hover:bg-slate-200 disabled:opacity-40"
+          className="rounded px-2 py-1 hover:bg-slate-700 disabled:opacity-40"
         >
           ← Prev
         </button>
-        <span>
+        <span className="font-mono tabular-nums">
           Page {pageNumber} of {pageCount || "…"}
         </span>
         <button
@@ -75,7 +75,7 @@ export default function DocumentViewer({
           onClick={() => goTo(pageNumber + 1)}
           disabled={pageNumber >= pageCount}
           data-testid="next-page"
-          className="rounded px-2 py-1 hover:bg-slate-200 disabled:opacity-40"
+          className="rounded px-2 py-1 hover:bg-slate-700 disabled:opacity-40"
         >
           Next →
         </button>
@@ -85,13 +85,13 @@ export default function DocumentViewer({
         role="region"
         aria-label="Document pages, scrollable"
         tabIndex={0}
-        className="max-h-[70vh] overflow-auto rounded border border-slate-200 p-2"
+        className="max-h-[70vh] overflow-auto rounded border border-slate-700 bg-slate-900 p-2"
       >
         <Document
           file={{ data: fileData }}
           onLoadSuccess={({ numPages }: { numPages: number }) => setPageCount(numPages)}
-          loading={<p className="p-6 text-center text-sm text-slate-500">Loading PDF…</p>}
-          error={<p className="p-6 text-center text-sm text-red-600">Could not render this PDF.</p>}
+          loading={<p className="p-6 text-center text-sm text-slate-300">Loading PDF…</p>}
+          error={<p className="p-6 text-center text-sm text-red-400">Could not render this PDF.</p>}
         >
           <div className="relative mx-auto w-fit">
             <Page

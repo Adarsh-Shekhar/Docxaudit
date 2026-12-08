@@ -188,11 +188,11 @@ export default function NotificationsPage(): ReactNode {
         </p>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-end gap-3 rounded border border-slate-200 bg-slate-50 p-3">
+      <div className="mb-4 flex flex-wrap items-end gap-3 rounded border border-slate-700 bg-navy p-3">
         <div>
           <label
             htmlFor="notification-filter-read"
-            className="mb-1 block text-xs font-medium text-slate-600"
+            className="mb-1 block text-xs font-medium text-slate-300"
           >
             Read state
           </label>
@@ -211,7 +211,7 @@ export default function NotificationsPage(): ReactNode {
         <div>
           <label
             htmlFor="notification-filter-channel"
-            className="mb-1 block text-xs font-medium text-slate-600"
+            className="mb-1 block text-xs font-medium text-slate-300"
           >
             Channel
           </label>
@@ -227,7 +227,7 @@ export default function NotificationsPage(): ReactNode {
             <option value="in_app">In-app</option>
           </select>
         </div>
-        <label className="flex items-center gap-2 pb-1 text-xs text-slate-600">
+        <label className="flex items-center gap-2 pb-1 text-xs text-slate-300">
           <input
             type="checkbox"
             checked={showSnoozed}

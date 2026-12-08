@@ -53,9 +53,9 @@ export default function TextViewer({
       aria-label="Document text, scrollable"
       tabIndex={0}
       data-testid="text-viewer"
-      className="max-h-[70vh] overflow-auto rounded border border-slate-200 bg-white p-6"
+      className="max-h-[70vh] overflow-auto rounded border border-slate-700 bg-slate-900 p-6"
     >
-      <pre className="whitespace-pre-wrap font-serif text-sm leading-relaxed text-slate-800">
+      <pre className="whitespace-pre-wrap font-serif text-sm leading-relaxed text-slate-200">
         {segments.map((segment, index) =>
           segment.clause ? (
             <mark
@@ -72,7 +72,7 @@ export default function TextViewer({
                   onSelectClause(segment.clause!);
                 }
               }}
-              className={`cursor-pointer rounded-sm px-0.5 transition-colors ${
+              className={`cursor-pointer rounded-sm px-0.5 text-slate-900 transition-colors ${
                 selectedClause?.id === segment.clause.id
                   ? "bg-amber-300"
                   : "bg-amber-100 hover:bg-amber-200"

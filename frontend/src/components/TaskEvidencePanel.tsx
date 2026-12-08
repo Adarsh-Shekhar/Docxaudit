@@ -104,7 +104,7 @@ export function TaskEvidencePanel({ taskId }: { taskId: string }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-slate-800">{item.filename}</p>
                 <p className="text-xs text-slate-500">
-                  {formatBytes(item.size_bytes)} · {item.uploaded_by_email} ·{" "}
+                  <span className="font-mono">{formatBytes(item.size_bytes)}</span> · {item.uploaded_by_email} ·{" "}
                   {new Date(item.uploaded_at).toLocaleDateString()}
                 </p>
               </div>

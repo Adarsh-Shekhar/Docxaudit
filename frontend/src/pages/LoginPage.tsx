@@ -42,7 +42,7 @@ export default function LoginPage(): ReactNode {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-paper px-4">
       <div className="w-full max-w-sm">
         <h1 className="mb-6 text-center text-2xl font-bold text-slate-900">Log in</h1>
         <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm" noValidate>
@@ -83,7 +83,7 @@ export default function LoginPage(): ReactNode {
             type="submit"
             disabled={submitting}
             data-testid="login-submit"
-            className="w-full rounded bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+            className="w-full rounded bg-brass-500 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-brass-400 disabled:opacity-50"
           >
             {submitting ? "Logging in…" : "Log in"}
           </button>

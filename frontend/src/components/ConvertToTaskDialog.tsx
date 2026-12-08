@@ -160,7 +160,7 @@ export function ConvertToTaskDialog({ obligation, onClose }: ConvertToTaskDialog
               type="submit"
               disabled={mutation.isPending || !effectiveOwnerId}
               data-testid="convert-submit"
-              className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="rounded bg-brass-500 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-brass-400 disabled:opacity-50"
             >
               {mutation.isPending ? "Creating…" : "Create task"}
             </button>

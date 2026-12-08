@@ -2,9 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Retro x modern base (see tailwind.config.js + docs/accessibility.md):
+   warm paper page, ink text, display headings, brass accents. */
+@layer base {
+  body {
+    background-color: #efe9da; /* paper */
+    color: #2a2621; /* slate-800 */
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: Oswald, ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.01em;
+  }
+
+  /* Data-style numerals for readouts (shooting-panel feel). */
+  code,
+  kbd,
+  samp {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  ::selection {
+    background-color: #ebd49b; /* brass-200 */
+    color: #1a1815; /* slate-900 */
+  }
+}
+
 /* Phase 33.2: keep a visible keyboard focus indicator even where components
-   use Tailwind's `focus:outline-none` for mouse aesthetics. WCAG 2.4.7. */
+   use Tailwind's `focus:outline-none` for mouse aesthetics. WCAG 2.4.7.
+   Two-tone ring (light core + brass halo) stays visible on both the paper
+   background and the charcoal header. */
 :focus-visible {
-  outline: 2px solid #334155 !important; /* slate-700 */
-  outline-offset: 2px !important;
+  outline: 2px solid #fbf6ea !important;
+  outline-offset: 1px !important;
+  box-shadow: 0 0 0 4px rgba(190, 143, 53, 0.85) !important;
 }

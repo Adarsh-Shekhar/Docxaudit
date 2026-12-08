@@ -104,7 +104,7 @@ export function DocumentUpload({ onUploaded, onError }: DocumentUploadProps): Re
         <div className="mt-2" data-testid="upload-progress">
           <InlineSpinner label={`Uploading… ${progress}%`} />
           <div className="mt-1 h-1.5 w-full overflow-hidden rounded bg-slate-200">
-            <div className="h-full bg-slate-700 transition-all" style={{ width: `${progress}%` }} />
+            <div className="h-full bg-brass-500 transition-all" style={{ width: `${progress}%` }} />
           </div>
         </div>
       )}

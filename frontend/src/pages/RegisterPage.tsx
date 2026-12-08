@@ -43,7 +43,7 @@ export default function RegisterPage(): ReactNode {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-paper px-4">
       <div className="w-full max-w-sm">
         <h1 className="mb-1 text-center text-2xl font-bold text-slate-900">Register</h1>
         <p className="mb-6 text-center text-xs text-slate-500">
@@ -101,7 +101,7 @@ export default function RegisterPage(): ReactNode {
             type="submit"
             disabled={submitting}
             data-testid="register-submit"
-            className="w-full rounded bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+            className="w-full rounded bg-brass-500 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-brass-400 disabled:opacity-50"
           >
             {submitting ? "Creating…" : "Create organization"}
           </button>

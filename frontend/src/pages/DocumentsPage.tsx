@@ -134,7 +134,7 @@ export default function DocumentsPage(): ReactNode {
           type="button"
           onClick={() => setShowUpload((open) => !open)}
           data-testid="toggle-upload"
-          className="rounded bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
+          className="rounded bg-brass-500 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-brass-400"
         >
           {showUpload ? "Close" : "Upload document"}
         </button>

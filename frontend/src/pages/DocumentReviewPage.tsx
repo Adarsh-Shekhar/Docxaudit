@@ -194,7 +194,7 @@ export default function DocumentReviewPage(): ReactNode {
           )}
         </aside>
 
-        <section>
+        <section className="rounded border border-slate-700 bg-slate-900 p-3">
           {isPdf ? (
             documentBytes.data ? (
               <DocumentViewer
@@ -209,7 +209,7 @@ export default function DocumentReviewPage(): ReactNode {
                 onRetry={() => void documentBytes.refetch()}
               />
             ) : (
-              <InlineSpinner label="Loading document…" />
+              <InlineSpinner label="Loading document…" className="text-slate-300" />
             )
           ) : (
             <TextViewer

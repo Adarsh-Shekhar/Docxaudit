@@ -52,9 +52,9 @@ export default function TasksPage(): ReactNode {
         </p>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-end gap-3 rounded border border-slate-200 bg-slate-50 p-3">
+      <div className="mb-4 flex flex-wrap items-end gap-3 rounded border border-slate-700 bg-navy p-3">
         <div>
-          <label htmlFor="task-filter-status" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="task-filter-status" className="mb-1 block text-xs font-medium text-slate-300">
             Status
           </label>
           <select
@@ -72,7 +72,7 @@ export default function TasksPage(): ReactNode {
           </select>
         </div>
         <div>
-          <label htmlFor="task-filter-owner" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="task-filter-owner" className="mb-1 block text-xs font-medium text-slate-300">
             Owner
           </label>
           <select
@@ -90,7 +90,7 @@ export default function TasksPage(): ReactNode {
           </select>
         </div>
         <div>
-          <label htmlFor="task-filter-from" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="task-filter-from" className="mb-1 block text-xs font-medium text-slate-300">
             Due from
           </label>
           <input
@@ -102,7 +102,7 @@ export default function TasksPage(): ReactNode {
           />
         </div>
         <div>
-          <label htmlFor="task-filter-to" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="task-filter-to" className="mb-1 block text-xs font-medium text-slate-300">
             Due to
           </label>
           <input
@@ -114,7 +114,7 @@ export default function TasksPage(): ReactNode {
           />
         </div>
         <div>
-          <label htmlFor="task-filter-document" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="task-filter-document" className="mb-1 block text-xs font-medium text-slate-300">
             Source document
           </label>
           <select
@@ -155,7 +155,7 @@ export default function TasksPage(): ReactNode {
       ) : (
         <table className="w-full rounded-lg border border-slate-200 text-left">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+            <tr className="border-b border-slate-200 bg-navy text-xs uppercase tracking-wide text-slate-300">
               <th className="px-4 py-2">Task</th>
               <th className="px-4 py-2">Owner</th>
               <th className="px-4 py-2">Due</th>
@@ -190,7 +190,7 @@ export default function TasksPage(): ReactNode {
                 </td>
                 <td className="px-4 py-3 text-xs text-slate-700">{task.owner_email}</td>
                 <td className="px-4 py-3 text-xs text-slate-700">
-                  {formatDueDate(task.due_date)}
+                  <span className="font-mono">{formatDueDate(task.due_date)}</span>
                   {task.is_overdue && (
                     <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-medium text-red-800">
                       Overdue

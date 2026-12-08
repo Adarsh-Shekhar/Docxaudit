@@ -68,9 +68,9 @@ export default function ObligationsPage(): ReactNode {
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-end gap-3 rounded border border-slate-200 bg-slate-50 p-3">
+      <div className="mb-4 flex flex-wrap items-end gap-3 rounded border border-slate-700 bg-navy p-3">
         <div>
-          <label htmlFor="filter-document" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="filter-document" className="mb-1 block text-xs font-medium text-slate-300">
             Document
           </label>
           <select
@@ -88,7 +88,7 @@ export default function ObligationsPage(): ReactNode {
           </select>
         </div>
         <div>
-          <label htmlFor="filter-type" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="filter-type" className="mb-1 block text-xs font-medium text-slate-300">
             Type
           </label>
           <select
@@ -108,7 +108,7 @@ export default function ObligationsPage(): ReactNode {
           </select>
         </div>
         <div>
-          <label htmlFor="filter-from" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="filter-from" className="mb-1 block text-xs font-medium text-slate-300">
             Verified from
           </label>
           <input
@@ -120,7 +120,7 @@ export default function ObligationsPage(): ReactNode {
           />
         </div>
         <div>
-          <label htmlFor="filter-to" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="filter-to" className="mb-1 block text-xs font-medium text-slate-300">
             Verified to
           </label>
           <input
@@ -158,7 +158,7 @@ export default function ObligationsPage(): ReactNode {
       ) : (
         <table className="w-full rounded-lg border border-slate-200 text-left">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+            <tr className="border-b border-slate-200 bg-navy text-xs uppercase tracking-wide text-slate-300">
               <th className="px-4 py-2">Obligation</th>
               <th className="px-4 py-2">Source</th>
               <th className="px-4 py-2">Verified</th>
@@ -182,14 +182,14 @@ export default function ObligationsPage(): ReactNode {
                   >
                     {obligation.document_filename}
                   </Link>
-                  <div>
+                  <div className="font-mono text-[11px]">
                     {obligation.citation_page !== null
                       ? `p. ${obligation.citation_page} · chars ${obligation.citation_offset_start}–${obligation.citation_offset_end}`
                       : `chars ${obligation.citation_offset_start}–${obligation.citation_offset_end}`}
                   </div>
                 </td>
                 <td className="px-4 py-3 text-xs text-slate-500">
-                  {new Date(obligation.verified_at).toLocaleDateString()}
+                  <time>{new Date(obligation.verified_at).toLocaleDateString()}</time>
                 </td>
                 <td className="px-4 py-3 text-right">
                   <Link

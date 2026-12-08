@@ -29,6 +29,13 @@ actions use brass (`bg-brass-500`) with **dark ink** text (`text-slate-900`,
 colour alone: every badge and status also has a text label, and the low-confidence
 flag pairs its amber rule with the words "Low confidence".
 
+The retro-modern style pass added two dark surfaces, both verified against AA:
+navy quick-control filter bars and table headers (`text-slate-300` labels on
+`bg-navy`, ~8.7:1) and the dark document-viewer pane (`text-slate-200` body on
+`bg-slate-900`, >12:1; amber highlight chips keep dark text). Numeric readouts
+use IBM Plex Mono (`time`, page counters, citation offsets, due dates) for the
+camera-UI feel; mono numerals keep the same colour contrast as their surroundings.
+
 ## 33.2 Keyboard navigation
 
 The verification workspace is usable without a mouse:

@@ -76,7 +76,7 @@ function DocumentRow({ document: doc }: { document: DocumentResponse }) {
         </div>
       </td>
       <td className="px-4 py-3 text-xs text-slate-500">
-        {new Date(doc.uploaded_at).toLocaleString()}
+        <time className="font-mono text-xs">{new Date(doc.uploaded_at).toLocaleString()}</time>
       </td>
       <td className="px-4 py-3">
         <ExtractionStatusBadge documentId={doc.id} />
@@ -162,7 +162,7 @@ export default function DocumentsPage(): ReactNode {
       ) : (
         <table className="w-full rounded-lg border border-slate-200 text-left">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+            <tr className="border-b border-slate-200 bg-navy text-xs uppercase tracking-wide text-slate-300">
               <th className="px-4 py-2">Document</th>
               <th className="px-4 py-2">Uploaded</th>
               <th className="px-4 py-2">Extraction</th>

@@ -151,7 +151,7 @@ function TaskEditForm({ task, members, onSaved }: TaskEditFormProps) {
           type="submit"
           disabled={save.isPending || !title.trim()}
           data-testid="task-save"
-          className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+          className="rounded bg-brass-500 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-brass-400 disabled:opacity-50"
         >
           {save.isPending ? "Saving…" : "Save changes"}
         </button>

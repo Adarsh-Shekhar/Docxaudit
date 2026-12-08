@@ -7,10 +7,10 @@ are deliberate and documented.
 
 ## 33.1 Colour contrast
 
-All UI text uses Tailwind's default slate/amber/green/blue/red scales on white
-or tinted-note backgrounds. The audit checked every custom usage and removed
-the remaining low-contrast `text-slate-400` labels, which are below AA for
-normal text on white (~2.6:1):
+All UI text uses the warm "paper + ink" palette (see `frontend/tailwind.config.js`):
+`slate` is a warm neutral scale (paper-to-ink steps) and `brass` is the single
+accent. The audit checked every custom usage and removed the remaining low-contrast
+`text-slate-400` labels, which are below AA for normal text on white (~2.6:1):
 
 | Location | Before | After |
 |---|---|---|
@@ -18,13 +18,16 @@ normal text on white (~2.6:1):
 | `TasksPage` — "Standalone" recurrence label | `text-slate-400` | `text-slate-500` |
 | `ObligationsPage` — member-visible convert cell | `text-slate-400` | `text-slate-500` |
 
-`text-slate-500` on white is ~4.76:1, which clears the 4.5:1 AA threshold for
-normal text. Status badges pair a tinted background with a dark foreground
-(`bg-amber-100 text-amber-900`, `bg-green-100 text-green-800`,
-`bg-blue-100 text-blue-800`, `bg-red-100 text-red-800`) and exceed AA. No
-product text is conveyed by colour alone: every badge and status also has a
-text label, and the low-confidence flag pairs its amber rule with the words
-"Low confidence".
+Warm `slate-500` (`#6C6656`) on the warm white surface (`#FBF9F4`) is ~5.5:1,
+clearing the 4.5:1 AA threshold for normal text; the slate scale keeps the same
+lightness steps as Tailwind's originals, so every text/surface pair in the app
+retains its original contrast ratio. Status badges pair a tinted background with
+a dark foreground (`bg-amber-100 text-amber-900`, `bg-green-100 text-green-800`,
+`bg-blue-100 text-blue-800`, `bg-red-100 text-red-800`) and exceed AA. Primary
+actions use brass (`bg-brass-500`) with **dark ink** text (`text-slate-900`,
+~6:1) — never white on brass, which would fail. No product text is conveyed by
+colour alone: every badge and status also has a text label, and the low-confidence
+flag pairs its amber rule with the words "Low confidence".
 
 ## 33.2 Keyboard navigation
 
@@ -48,8 +51,9 @@ The verification workspace is usable without a mouse:
 - **Skip link** — "Skip to main content" is the first focusable element and
   jumps to `main#main-content` (`tabIndex={-1}`).
 - **Visible focus** — a global `:focus-visible` rule in `index.css` draws a
-  2 px slate-700 outline with a 2 px offset, overriding `focus:outline-none`
-  used for mouse styling. WCAG 2.4.7.
+  two-tone indicator (2 px warm-white core + brass halo) with a 1 px offset,
+  overriding `focus:outline-none` used for mouse styling. The two tones keep it
+  visible on both the paper background and the charcoal header. WCAG 2.4.7.
 
 ## 33.3 Labels, icons, and ARIA
 

@@ -36,7 +36,7 @@ export function NotificationBell(): ReactNode {
         aria-label={count > 0 ? `Notifications (${count} unread)` : "Notifications"}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="relative flex items-center rounded px-2 py-2 text-lg hover:bg-slate-100"
+        className="relative flex items-center rounded px-2 py-2 text-lg hover:bg-slate-800"
       >
         <span aria-hidden="true">🔔</span>
         {count > 0 && (

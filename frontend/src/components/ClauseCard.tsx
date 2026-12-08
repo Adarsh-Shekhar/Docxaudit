@@ -167,7 +167,7 @@ export default function ClauseCard({
               onClick={submitEdit}
               disabled={!changed || deciding}
               data-testid={`save-edit-${clause.id}`}
-              className="rounded bg-slate-800 px-3 py-1 text-xs font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+              className="rounded bg-brass-500 px-3 py-1 text-xs font-medium text-slate-900 hover:bg-brass-400 disabled:opacity-50"
             >
               {deciding ? "Saving…" : "Save correction"}
             </button>

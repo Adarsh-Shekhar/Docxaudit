@@ -41,7 +41,7 @@ export function ReviewProgressBar({ progress }: { progress: ReviewProgress }): R
       >
         <div
           data-testid="review-progress-bar"
-          className="h-full bg-slate-700 transition-all"
+          className="h-full bg-brass-500 transition-all"
           style={{ width: `${percent}%` }}
         />
       </div>

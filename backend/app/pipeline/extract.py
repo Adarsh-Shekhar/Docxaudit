@@ -101,7 +101,12 @@ class GeminiProvider:
             raise ExtractionFailedError(msg)
         from google import genai
 
-        self._client = genai.Client(api_key=settings.gemini_api_key)
+        # These models are only published on the v1beta API surface; the SDK
+        # defaults to v1, which 404s on them (verified against the live API).
+        self._client = genai.Client(
+            api_key=settings.gemini_api_key,
+            http_options={"api_version": "v1beta"},
+        )
         self._model = settings.gemini_model
 
     def complete_json(self, prompt: str, *, timeout: float) -> str:

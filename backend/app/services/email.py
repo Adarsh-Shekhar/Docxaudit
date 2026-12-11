@@ -14,6 +14,7 @@ are not chased (27.4). Document text is never read here (R-3).
 from __future__ import annotations
 
 import logging
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Protocol
@@ -176,10 +177,15 @@ def dispatch_pending_emails(
     *,
     now: datetime | None = None,
     provider: EmailProvider | None = None,
+    organization_id: uuid.UUID | None = None,
 ) -> DispatchResult:
-    """Send due email notifications, degrading gracefully on errors (27.3)."""
+    """Send due email notifications, degrading gracefully on errors (27.3).
+
+    `organization_id` confines a manual scan to the caller's org; the daily
+    scheduler omits it and covers every org.
+    """
     current = now or datetime.now(UTC)
-    rows = db.execute(
+    stmt = (
         select(Notification, Task, User)
         .join(Task, Task.id == Notification.task_id)
         .join(User, User.id == Task.owner_id)
@@ -191,8 +197,10 @@ def dispatch_pending_emails(
             ),
             Notification.scheduled_for <= current,
         )
-        .order_by(Notification.scheduled_for)
-    ).all()
+    )
+    if organization_id is not None:
+        stmt = stmt.where(Task.organization_id == organization_id)
+    rows = db.execute(stmt.order_by(Notification.scheduled_for)).all()
 
     active = provider
     if active is None:

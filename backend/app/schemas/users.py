@@ -4,7 +4,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class OrganizationResponse(BaseModel):
@@ -27,10 +27,11 @@ class UserResponse(BaseModel):
 class CreateUserRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    email: str
+    email: EmailStr
     # Temporary password handed out-of-band (Phase 5.3 decision); user
     # changes it after first login (stretch: email invite links, 36.6).
-    password: str
+    # Same floor as RegisterRequest: no weak credentials via the invite path.
+    password: str = Field(min_length=8, max_length=128)
 
 
 class UpdateRoleRequest(BaseModel):

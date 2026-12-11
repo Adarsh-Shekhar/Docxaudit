@@ -338,3 +338,53 @@ def _uuid_of_email_row(client: TestClient, token: object) -> object:
     import uuid
 
     return uuid.UUID(str(_email_row(client, token)["id"]))
+
+
+def test_dispatch_scoped_to_one_organization(
+    client: TestClient, db_session: Session
+) -> None:
+    """A manual scan must not send another tenant's queued email."""
+    import uuid
+
+    from app.services.notifications import scan_due_notifications
+
+    def register(email: str, org: str) -> tuple[str, str, str]:
+        reg = client.post(
+            "/auth/register",
+            json={
+                "email": email,
+                "password": "S3cure-passphrase",
+                "organization_name": org,
+            },
+        )
+        assert reg.status_code == 201
+        token = reg.json()["access_token"]
+        owner = client.get("/users/me", headers=_auth(token)).json()["id"]
+        org_id = client.get("/orgs/me", headers=_auth(token)).json()["id"]
+        return token, owner, org_id
+
+    token_a, owner_a, org_a = register("scoped-a@example.com", "Scoped A")
+    token_b, owner_b, _org_b = register("scoped-b@example.com", "Scoped B")
+    _create_task(client, token_a, owner_a, due_days=1)
+    _create_task(client, token_b, owner_b, due_days=1)
+
+    # Both orgs get a due email row; only org A may be dispatched.
+    scan_due_notifications(db_session)
+    db_session.commit()
+
+    provider = RecordingProvider()
+    result = dispatch_pending_emails(
+        db_session, provider=provider, organization_id=uuid.UUID(org_a)
+    )
+    db_session.commit()
+
+    assert result.sent == 1
+    assert [m.to for m in provider.messages] == ["scoped-a@example.com"]
+
+    pending = db_session.scalars(
+        select(Notification).where(
+            Notification.channel == NotificationChannel.EMAIL,
+            Notification.status == NotificationStatus.SCHEDULED,
+        )
+    ).all()
+    assert len(pending) == 1

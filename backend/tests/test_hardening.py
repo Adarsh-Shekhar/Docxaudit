@@ -184,6 +184,29 @@ def test_auth_rate_limit_returns_429(client: TestClient, monkeypatch: pytest.Mon
     assert blocked.headers["Retry-After"] == "60"
 
 
+def test_auth_rate_limit_keys_on_forwarded_client(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Behind the platform proxy every request shares one socket peer, so the
+    limiter must bucket by the forwarded client instead."""
+    settings = get_settings()
+    monkeypatch.setattr(settings, "auth_rate_limit_per_minute", 2)
+    reset_rate_limits()
+
+    def attempt(ip: str) -> int:
+        return client.post(
+            "/auth/login",
+            headers={"X-Forwarded-For": ip},
+            json={"email": "nobody@example.com", "password": "Wrong-passphrase"},
+        ).status_code
+
+    assert attempt("198.51.100.1") == 401
+    assert attempt("198.51.100.1") == 401
+    assert attempt("198.51.100.1") == 429
+    # A different client behind the same proxy is not caught by that bucket.
+    assert attempt("198.51.100.2") == 401
+
+
 def test_refresh_rotation_retires_the_presented_token(client: TestClient) -> None:
     tokens = _register(client)
     first = client.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})

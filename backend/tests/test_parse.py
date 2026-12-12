@@ -14,6 +14,7 @@ from app.pipeline.parse import (
 from tests.fixtures.make_fixtures import (
     SYNTHETIC_CLAUSES,
     build_synthetic_docx_bytes,
+    build_synthetic_docx_with_merged_table_bytes,
     build_synthetic_docx_with_table_bytes,
     build_synthetic_pdf_bytes,
 )
@@ -127,6 +128,17 @@ def test_docx_table_cells_are_parsed_in_document_order() -> None:
         assert chunk.char_end == offset + len(chunk.text)
         offset = chunk.char_end
     assert offset == len(joined)
+
+
+def test_docx_merged_cells_are_emitted_once() -> None:
+    """A merged header repeats in `row.cells`; its text must appear once."""
+    chunks = parse_docx(build_synthetic_docx_with_merged_table_bytes())
+    joined = "".join(c.text for c in chunks)
+
+    assert joined.count("Payment schedule") == 1
+    assert "Renewal" in joined
+    assert "Client shall pay $2,000.00 annually." in joined
+    assert joined.index("1. Fees") < joined.index("Renewal") < joined.index("3. Governing Law")
 
 
 # ── splitting helper ─────────────────────────────────────────────────────────

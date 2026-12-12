@@ -123,18 +123,23 @@ def _docx_block_texts(doc: DocxDocumentType) -> list[str]:
 
     Merged cells surface the same cell object more than once; dedupe by its
     underlying XML element so a merged header does not repeat its text.
+
+    The references are kept (not just their `id()`): lxml creates element
+    proxies on demand and frees them, so addresses get reused and a bare
+    `id()` would silently drop real cells (observed on Linux CI).
     """
     texts: list[str] = []
     for block in doc.iter_inner_content():
         if isinstance(block, Paragraph):
             texts.append(block.text)
         elif isinstance(block, Table):
-            seen: set[int] = set()
+            seen: list[object] = []
             for row in block.rows:
                 for cell in row.cells:
-                    if id(cell._tc) in seen:  # noqa: SLF001 — dedupe merged cells
+                    element = cell._tc  # noqa: SLF001 — python-docx has no public accessor
+                    if any(element is prior for prior in seen):
                         continue
-                    seen.add(id(cell._tc))
+                    seen.append(element)
                     texts.extend(paragraph.text for paragraph in cell.paragraphs)
     return texts
 

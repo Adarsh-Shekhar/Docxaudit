@@ -73,6 +73,21 @@ def build_synthetic_docx_with_table_bytes() -> bytes:
     return out.getvalue()
 
 
+def build_synthetic_docx_with_merged_table_bytes() -> bytes:
+    """DOCX with a horizontally merged header cell (B1 dedupe regression)."""
+    doc = DocxDocument()
+    doc.add_paragraph("1. Fees. The schedule below applies.")
+    table = doc.add_table(rows=2, cols=2)
+    header = table.cell(0, 0).merge(table.cell(0, 1))
+    header.text = "Payment schedule"
+    table.cell(1, 0).text = "Renewal"
+    table.cell(1, 1).text = "Client shall pay $2,000.00 annually."
+    doc.add_paragraph("3. Governing Law. This Agreement is governed by Delaware law.")
+    out = io.BytesIO()
+    doc.save(out)
+    return out.getvalue()
+
+
 def write_fixtures(directory: Path) -> dict[str, Path]:
     """Write both fixtures to `directory` and return their paths."""
     directory.mkdir(parents=True, exist_ok=True)

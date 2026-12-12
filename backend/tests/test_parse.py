@@ -14,6 +14,7 @@ from app.pipeline.parse import (
 from tests.fixtures.make_fixtures import (
     SYNTHETIC_CLAUSES,
     build_synthetic_docx_bytes,
+    build_synthetic_docx_with_table_bytes,
     build_synthetic_pdf_bytes,
 )
 
@@ -109,6 +110,23 @@ def test_docx_offsets_reconstruct_clauses() -> None:
     for chunk, expected in zip(clause_chunks, SYNTHETIC_CLAUSES, strict=True):
         assert chunk.text.rstrip("\n") == expected
         assert chunk.char_end - chunk.char_start == len(chunk.text)
+
+
+def test_docx_table_cells_are_parsed_in_document_order() -> None:
+    chunks = parse_docx(build_synthetic_docx_with_table_bytes())
+    joined = "".join(c.text for c in chunks)
+
+    # The obligation lives only in a table cell and must survive parsing.
+    assert "Client shall pay $2,000.00 annually upon renewal." in joined
+    assert joined.index("1. Payment") < joined.index("Renewal fee") < joined.index("3. Governing Law")
+
+    # Offsets still cover the joined text exactly and contiguously.
+    offset = 0
+    for chunk in chunks:
+        assert chunk.char_start == offset
+        assert chunk.char_end == offset + len(chunk.text)
+        offset = chunk.char_end
+    assert offset == len(joined)
 
 
 # ── splitting helper ─────────────────────────────────────────────────────────

@@ -197,3 +197,36 @@ def test_list_only_own_org(client: TestClient) -> None:
     lst = client.get("/documents", headers=_auth(token_a))
     assert len(lst.json()) == 2
     assert {d["filename"] for d in lst.json()} == {"a1.pdf", "a2.pdf"}
+
+
+def test_member_cannot_trigger_extraction(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Re-running extraction deletes reviewed clauses and spends LLM budget."""
+    from tests.mock_llm import mock_provider
+
+    monkeypatch.setattr(
+        "app.pipeline.graph._resolve_provider", lambda explicit=None: mock_provider()
+    )
+    admin = _register(client, "admin-extract@example.com", "Acme")
+    client.post(
+        "/users",
+        headers=_auth(admin),
+        json={"email": "mate-extract@example.com", "password": "TempPass123"},
+    )
+    member = client.post(
+        "/auth/login",
+        json={"email": "mate-extract@example.com", "password": "TempPass123"},
+    ).json()["access_token"]
+
+    doc = client.post(
+        "/documents",
+        headers=_auth(admin),
+        files={"file": ("contract.pdf", _PDF_BYTES, "application/pdf")},
+    ).json()
+
+    blocked = client.post(f"/documents/{doc['id']}/extract", headers=_auth(member))
+    assert blocked.status_code == 403
+
+    allowed = client.post(f"/documents/{doc['id']}/extract", headers=_auth(admin))
+    assert allowed.status_code == 202

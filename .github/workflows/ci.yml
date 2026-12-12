@@ -20,7 +20,7 @@ jobs:
         run: |
           . .venv/bin/activate
           pip install --upgrade pip
-          pip install -r backend/requirements.txt
+          pip install -r backend/requirements.txt -c backend/constraints.txt
       - name: Download spaCy model
         run: .venv/bin/python -m spacy download en_core_web_sm
       - name: Lint (ruff)

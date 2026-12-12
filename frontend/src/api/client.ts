@@ -59,6 +59,13 @@ async function tryRefresh(): Promise<string | null> {
     tokenStorage.set(access_token, refresh_token ?? refresh);
     return access_token;
   } catch {
+    // Another tab may have rotated the refresh token while this request was
+    // in flight; if storage holds a newer one, reuse its access token instead
+    // of logging the user out.
+    const latest = tokenStorage.refresh;
+    if (latest && latest !== refresh) {
+      return tokenStorage.access;
+    }
     return null;
   }
 }

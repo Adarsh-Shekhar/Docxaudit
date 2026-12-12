@@ -149,3 +149,22 @@ def test_cross_org_role_change_not_found(client: TestClient) -> None:
     )
     # 404 — never leak existence across orgs (Phase 4 DoD).
     assert cross.status_code == 404
+
+
+def test_invite_rejects_weak_or_malformed_credentials(client: TestClient) -> None:
+    """The invite path must enforce the same floors as public registration."""
+    token_a, _, _ = _setup_two_orgs(client)
+
+    weak = client.post(
+        "/users",
+        headers=_auth_header(token_a),
+        json={"email": "weak@acme.example.com", "password": "short"},
+    )
+    assert weak.status_code == 422
+
+    bad_email = client.post(
+        "/users",
+        headers=_auth_header(token_a),
+        json={"email": "not-an-email", "password": "TempPass123"},
+    )
+    assert bad_email.status_code == 422

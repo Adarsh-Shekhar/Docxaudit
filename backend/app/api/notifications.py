@@ -110,7 +110,7 @@ def run_scan(user: CurrentUser, db: DbSession) -> ScanResponse:
         db, organization_id=user.organization_id
     )
     db.flush()
-    dispatched = dispatch_pending_emails(db)
+    dispatched = dispatch_pending_emails(db, organization_id=user.organization_id)
     return ScanResponse(
         created=len(created),
         emails_sent=dispatched.sent,

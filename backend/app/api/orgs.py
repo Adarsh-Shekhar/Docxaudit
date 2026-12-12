@@ -11,7 +11,6 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 
 from app.core.deps import CurrentUser, DbSession, require_role
@@ -20,6 +19,7 @@ from app.models.audit_log import AuditLog
 from app.models.user import User, UserRole
 from app.schemas.users import (
     AuditEntry,
+    CreateUserRequest,
     OrganizationResponse,
     UpdateRoleRequest,
     UserResponse,
@@ -28,15 +28,6 @@ from app.schemas.users import (
 from app.services.audit import log_action
 
 router = APIRouter(tags=["orgs"])
-
-
-class CreateUserRequest(BaseModel):
-    """v1 invite flow: temp password handed out-of-band (Phase 5.3)."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    email: str
-    password: str
 
 
 @router.get("/orgs/me", response_model=OrganizationResponse)

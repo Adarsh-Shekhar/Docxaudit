@@ -9,11 +9,11 @@ from __future__ import annotations
 import contextlib
 import uuid
 
-from fastapi import APIRouter, BackgroundTasks, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.deps import CurrentUser, DbSession
+from app.core.deps import CurrentUser, DbSession, require_role
 from app.core.storage import StorageError, get_storage, sanitize_filename
 from app.models.document import Document
 from app.models.user import UserRole
@@ -205,7 +205,14 @@ def get_document_text(document_id: uuid.UUID, user: CurrentUser, db: DbSession) 
     )
 
 
-@router.post("/{document_id}/extract", response_model=ExtractionStatusResponse, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/{document_id}/extract",
+    response_model=ExtractionStatusResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    # Re-runs delete reviewed clauses and call the paid LLM (Phase 12.4);
+    # keep that destructive/costly action admin-only like task edits.
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
+)
 def trigger_extraction(
     document_id: uuid.UUID,
     background_tasks: BackgroundTasks,

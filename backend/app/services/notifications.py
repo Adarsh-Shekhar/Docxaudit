@@ -23,6 +23,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -151,7 +152,14 @@ def scan_due_notifications(
                 status=NotificationStatus.SENT if delivered else NotificationStatus.SCHEDULED,
                 sent_at=current if delivered else None,
             )
-            db.add(notification)
+            # Savepoint per row: if another scan inserted the same unique key
+            # between our SELECT and INSERT, only this row is discarded instead
+            # of aborting (and losing) the whole run.
+            try:
+                with db.begin_nested():
+                    db.add(notification)
+            except IntegrityError:
+                continue
             created.append(notification)
 
     db.flush()

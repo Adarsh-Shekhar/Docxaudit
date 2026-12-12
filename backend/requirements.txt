@@ -1,6 +1,6 @@
-# Backend dependencies (Python 3.14)
-# NOTE: ranges for now; after first successful install we will `pip freeze`
-# into constraints.txt and pin exact versions (implementation-plan §1.4a).
+# Backend dependencies (Python 3.12 — matches pyproject.toml and CI)
+# Ranges below; exact resolved versions live in backend/constraints.txt.
+# Install with: pip install -r backend/requirements.txt -c backend/constraints.txt
 
 # Web framework
 fastapi>=0.115

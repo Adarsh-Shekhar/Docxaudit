@@ -58,6 +58,21 @@ def reset_rate_limits() -> None:
     _limiter.reset()
 
 
+def _client_key(request: Request) -> str:
+    """Real client IP, not the platform proxy's (Phase 30.4).
+
+    On Render/Vercel `request.client.host` is the ingress proxy, so every user
+    would share one bucket. The platform sets `X-Forwarded-For` with the caller
+    as the first hop; fall back to the socket peer for local dev.
+    """
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        first = forwarded.split(",", 1)[0].strip()
+        if first:
+            return first
+    return request.client.host if request.client is not None else "unknown"
+
+
 def rate_limit(scope: str) -> Callable[[Request], None]:
     """Build a FastAPI dependency for one auth route (distinct buckets)."""
 
@@ -66,7 +81,7 @@ def rate_limit(scope: str) -> Callable[[Request], None]:
         limit = settings.auth_rate_limit_per_minute
         if limit <= 0:
             return
-        client = request.client.host if request.client is not None else "unknown"
+        client = _client_key(request)
         window = max(1, settings.auth_rate_limit_window_seconds)
         if not _limiter.hit(
             f"{scope}:{client}", limit=limit, window_seconds=window

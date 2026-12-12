@@ -6,7 +6,15 @@
  * hardening stretch goal (plan §15.2). The app never evals untrusted
  * content, and the backend never renders user HTML, limiting exposure.
  */
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { tokenStorage } from "@/api/client";
 import * as authApi from "@/api/auth";
 import type { UserResponse, OrganizationResponse } from "@/types/api";
@@ -37,6 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     try {
       const [me, myOrg] = await Promise.all([authApi.getMe(), authApi.getMyOrg()]);
+      // Logged out while the profile request was in flight: do not revive it.
+      if (!tokenStorage.access) return;
       setUser(me);
       setOrg(myOrg);
     } catch {
@@ -47,9 +57,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Initial session check.
-  useMemo(() => {
-    void hydrate().finally(() => setInitialized(true));
+  // Initial session check. An effect, not a memo: this is a side effect and
+  // must not be re-run by render or StrictMode's double invocation.
+  useEffect(() => {
+    let active = true;
+    void hydrate().finally(() => {
+      if (active) setInitialized(true);
+    });
+    return () => {
+      active = false;
+    };
   }, [hydrate]);
 
   const login = useCallback(

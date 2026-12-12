@@ -213,3 +213,23 @@ def test_cross_org_isolation(obligation_setup: dict[str, object], client: TestCl
 def test_unknown_obligation_is_404(obligation_setup: dict[str, object], client: TestClient) -> None:
     resp = client.get(f"/obligations/{uuid.uuid4()}", headers=_auth(obligation_setup["admin"]))
     assert resp.status_code == 404
+
+
+def test_date_filter_bounds_are_utc_midnight(
+    obligation_setup: dict[str, object], client: TestClient, db_session: Session
+) -> None:
+    """Inclusive day bounds must be UTC midnight, matching `verified_at`."""
+    from app.models.obligation import Obligation
+
+    target = obligation_setup["obligations"][0]  # type: ignore[index]
+    row = db_session.get(Obligation, uuid.UUID(str(target["id"])))
+    assert row is not None
+    row.verified_at = datetime(2026, 12, 11, 0, 0, tzinfo=UTC)
+    db_session.commit()
+
+    resp = client.get(
+        "/obligations?verified_from=2026-12-11&verified_to=2026-12-11",
+        headers=_auth(obligation_setup["admin"]),
+    )
+    assert resp.status_code == 200
+    assert str(target["id"]) in {item["id"] for item in resp.json()}

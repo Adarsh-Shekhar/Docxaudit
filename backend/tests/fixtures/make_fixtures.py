@@ -58,6 +58,21 @@ def build_synthetic_docx_bytes() -> bytes:
     return out.getvalue()
 
 
+def build_synthetic_docx_with_table_bytes() -> bytes:
+    """DOCX whose payment terms live only inside a table (B1 regression)."""
+    doc = DocxDocument()
+    doc.add_paragraph("1. Payment. Client shall pay the fees listed below.")
+    table = doc.add_table(rows=2, cols=2)
+    table.cell(0, 0).text = "Milestone"
+    table.cell(0, 1).text = "Amount"
+    table.cell(1, 0).text = "Renewal fee"
+    table.cell(1, 1).text = "Client shall pay $2,000.00 annually upon renewal."
+    doc.add_paragraph("3. Governing Law. This Agreement is governed by Delaware law.")
+    out = io.BytesIO()
+    doc.save(out)
+    return out.getvalue()
+
+
 def write_fixtures(directory: Path) -> dict[str, Path]:
     """Write both fixtures to `directory` and return their paths."""
     directory.mkdir(parents=True, exist_ok=True)

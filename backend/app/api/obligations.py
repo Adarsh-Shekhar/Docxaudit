@@ -11,7 +11,7 @@ calendar dates (YYYY-MM-DD, UTC), inclusive on both ends.
 from __future__ import annotations
 
 import uuid
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -82,12 +82,13 @@ def list_obligations(
         stmt = stmt.where(Obligation.obligation_type == obligation_type)
     if verified_from is not None:
         stmt = stmt.where(
-            Obligation.verified_at >= datetime.combine(verified_from, time.min)
+            Obligation.verified_at >= datetime.combine(verified_from, time.min, tzinfo=UTC)
         )
     if verified_to is not None:
-        # Inclusive end date → exclusive next-midnight bound.
+        # Inclusive end date → exclusive next-midnight bound (documented UTC).
         stmt = stmt.where(
-            Obligation.verified_at < datetime.combine(verified_to + timedelta(days=1), time.min)
+            Obligation.verified_at
+            < datetime.combine(verified_to + timedelta(days=1), time.min, tzinfo=UTC)
         )
 
     rows = db.execute(stmt).all()

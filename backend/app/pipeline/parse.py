@@ -15,6 +15,9 @@ from dataclasses import dataclass, field
 
 import pymupdf  # PyMuPDF 2.x canonical import name
 from docx import Document as DocxDocument
+from docx.document import Document as DocxDocumentType
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 
 
 class NoTextLayerError(Exception):
@@ -82,7 +85,12 @@ def parse_pdf(file_bytes: bytes) -> list[Chunk]:
 
 
 def parse_docx(file_bytes: bytes) -> list[Chunk]:
-    """Extract paragraph chunks; page_number=None with paragraph locators."""
+    """Extract paragraph AND table-cell chunks; page_number=None.
+
+    Tables carry real obligations (payment schedules, notice addresses), so
+    `iter_inner_content` walks body paragraphs and tables in document order
+    instead of silently dropping everything inside a table.
+    """
     stream = io.BytesIO(file_bytes)
     try:
         doc = DocxDocument(stream)
@@ -92,23 +100,43 @@ def parse_docx(file_bytes: bytes) -> list[Chunk]:
 
     chunks: list[Chunk] = []
     offset = 0
-    paragraph_texts = [p.text for p in doc.paragraphs]
-    for paragraph_index, text in enumerate(paragraph_texts):
-        if text.strip():
-            # Each chunk absorbs its paragraph separator so that
-            # "".join(chunks) == paragraphs joined with "\n" (offsets exact).
-            chunk_text = text + ("\n" if paragraph_index < len(paragraph_texts) - 1 else "")
-            chunks.append(
-                Chunk(
-                    text=chunk_text,
-                    page_number=None,  # DOCX has no native page numbers (§8.1)
-                    char_start=offset,
-                    char_end=offset + len(chunk_text),
-                    extra={"paragraph_index": paragraph_index},
-                )
+    block_texts = [text for text in _docx_block_texts(doc) if text.strip()]
+    for paragraph_index, text in enumerate(block_texts):
+        # Each chunk absorbs its separator so that "".join(chunks) == the
+        # joined non-empty blocks (offsets exact; table text sits in place).
+        chunk_text = text + ("\n" if paragraph_index < len(block_texts) - 1 else "")
+        chunks.append(
+            Chunk(
+                text=chunk_text,
+                page_number=None,  # DOCX has no native page numbers (§8.1)
+                char_start=offset,
+                char_end=offset + len(chunk_text),
+                extra={"paragraph_index": paragraph_index},
             )
-            offset += len(chunk_text)
+        )
+        offset += len(chunk_text)
     return chunks
+
+
+def _docx_block_texts(doc: DocxDocumentType) -> list[str]:
+    """Body paragraphs and table-cell paragraphs in document order.
+
+    Merged cells surface the same cell object more than once; dedupe by its
+    underlying XML element so a merged header does not repeat its text.
+    """
+    texts: list[str] = []
+    for block in doc.iter_inner_content():
+        if isinstance(block, Paragraph):
+            texts.append(block.text)
+        elif isinstance(block, Table):
+            seen: set[int] = set()
+            for row in block.rows:
+                for cell in row.cells:
+                    if id(cell._tc) in seen:  # noqa: SLF001 — dedupe merged cells
+                        continue
+                    seen.add(id(cell._tc))
+                    texts.extend(paragraph.text for paragraph in cell.paragraphs)
+    return texts
 
 
 def _locate_bbox(page: pymupdf.Page, paragraph: str) -> tuple[float, float, float, float] | None:
